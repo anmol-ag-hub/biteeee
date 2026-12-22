@@ -14,7 +14,6 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-key")
-app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
 db_url = os.getenv(
     "DATABASE_URL", "postgresql://postgres:123@localhost:5432/gatebite"
 )
@@ -1972,7 +1971,6 @@ def logout():
     return redirect(url_for("home"))
 
 
-if __name__ == "__main__":
 def init_db():
     with app.app_context():
         db.create_all()
