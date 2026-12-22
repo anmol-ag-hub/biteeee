@@ -15,8 +15,12 @@ load_dotenv()
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-key")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
+db_url = os.getenv(
     "DATABASE_URL", "postgresql://postgres:123@localhost:5432/gatebite"
 )
+if db_url.startswith("postgres://"):
+    db_url = "postgresql://" + db_url[len("postgres://"):]
+app.config["SQLALCHEMY_DATABASE_URI"] = db_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB max upload
 app.config["SESSION_COOKIE_HTTPONLY"] = True
@@ -1969,6 +1973,7 @@ def logout():
 
 
 if __name__ == "__main__":
+def init_db():
     with app.app_context():
         db.create_all()
         # Ensure new columns exist on existing PostgreSQL tables
@@ -1997,6 +2002,10 @@ if __name__ == "__main__":
         seed_shops()
         backfill_shop_usernames()
         seed_menu_items()
+
+
+if __name__ == "__main__":
+    init_db()
     debug_mode = os.getenv("FLASK_DEBUG", "false").lower() in ("1", "true", "yes")
     port = int(os.getenv("PORT", "5001"))
     app.run(host="0.0.0.0", debug=debug_mode, port=port)
