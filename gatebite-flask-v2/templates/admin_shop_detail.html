@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <title>{{ shop.name }} — gatebite Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDF0F1' },
+            basil: { DEFAULT: '#1F7A3E', light: '#EDF7F0' },
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+            subtle: '#98989D',
+            line: '#E8E8ED',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+    body { background: #F5F5F7; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.065);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -12px rgba(0, 0, 0, 0.07);
+    }
+    .field {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.11);
+      transition: border-color 140ms, box-shadow 140ms;
+    }
+    .field:focus {
+      outline: none;
+      border-color: #E23744;
+      box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.12);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen text-ink font-sans flex flex-col">
+
+  <!-- Sticky Translucent Top Header -->
+  <header class="sticky top-0 z-30 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/admin?tab=shops&college_id={{ shop.college_id }}" aria-label="Back to shops"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-ink hover:bg-black/[0.03] transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+        <a href="/admin" class="flex items-center gap-2 min-w-0">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-coral text-white shadow-sm">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+            </svg>
+          </span>
+          <span class="text-[18px] font-black italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+          <span class="rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Admin</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-3 text-[12.5px] shrink-0">
+        <a href="/shop/{{ shop.username }}" target="_blank" class="rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 font-semibold text-ink hover:border-coral/40 hover:text-coral transition">Live page ↗</a>
+        <a href="/logout" class="font-medium text-muted hover:text-coral transition">Log out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 sm:px-6 space-y-5">
+    <!-- Breadcrumb -->
+    <nav class="text-[12px] text-muted flex flex-wrap items-center gap-1.5">
+      <a href="/admin?tab=colleges" class="hover:text-coral transition">Colleges &amp; Shops</a>
+      <span>/</span>
+      <a href="/admin?tab=shops&college_id={{ shop.college_id }}" class="hover:text-coral transition">{{ shop.college.name if shop.college else 'College' }}</a>
+      <span>/</span>
+      <span class="font-semibold text-ink">{{ shop.name }}</span>
+    </nav>
+
+    <!-- Refined Shop Identity Hero Card -->
+    <section class="card rounded-[22px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-2xl bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center">
+          {% if shop.image_url %}
+            <img src="{{ shop.image_url }}" alt="{{ shop.name }}" class="h-full w-full object-cover" />
+          {% else %}
+            <span class="text-lg font-black text-coral">{{ shop.name[:2] | upper }}</span>
+          {% endif %}
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-[-0.025em] text-ink truncate">{{ shop.name }}</h1>
+            {% if not shop.active %}
+              <span class="rounded-full bg-coral-light px-2.5 py-0.5 text-[11px] font-bold text-coral">Suspended</span>
+            {% elif shop.is_open %}
+              <span class="rounded-full bg-basil-light px-2.5 py-0.5 text-[11px] font-bold text-basil">Open</span>
+            {% else %}
+              <span class="rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-[11px] font-semibold text-muted">Closed</span>
+            {% endif %}
+          </div>
+          <p class="mt-0.5 text-[12.5px] text-muted truncate">
+            /shop/{{ shop.username }} · {{ shop.cuisines }}
+            {% if owner %} · Owner: <strong class="font-semibold text-ink">{{ owner.name }}</strong> ({{ owner.identifier }}){% endif %}
+          </p>
+          {% if not shop.active and shop.suspended_reason %}
+            <p class="mt-1.5 inline-block rounded-lg bg-coral-light px-2.5 py-1 text-[11.5px] font-semibold text-coral">
+              Suspended reason: {{ shop.suspended_reason }}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-3 shrink-0">
+        <div class="rounded-2xl bg-[#F5F5F7] px-3.5 py-2.5 text-center">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Orders</p>
+          <p class="mt-0.5 text-[18px] font-bold text-ink tabular-nums">{{ shop_stats.orders_count }}</p>
+        </div>
+        <div class="rounded-2xl bg-[#F5F5F7] px-3.5 py-2.5 text-center">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Gross</p>
+          <p class="mt-0.5 text-[18px] font-bold text-ink tabular-nums">₹{{ shop_stats.gross }}</p>
+        </div>
+        <div class="rounded-2xl bg-basil-light px-3.5 py-2.5 text-center">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-basil">Paid</p>
+          <p class="mt-0.5 text-[18px] font-bold text-basil tabular-nums">₹{{ shop_stats.paid }}</p>
+        </div>
+        <div class="rounded-2xl bg-amber-50 px-3.5 py-2.5 text-center">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-amber-700">Unpaid</p>
+          <p class="mt-0.5 text-[18px] font-bold text-amber-700 tabular-nums">₹{{ shop_stats.unpaid }}</p>
+        </div>
+      </div>
+    </section>
+
+    {% if error %}
+      <div class="rounded-xl bg-coral-light px-4 py-3 text-[13px] font-semibold text-coral">{{ error }}</div>
+    {% endif %}
+    {% if success %}
+      <div class="rounded-xl bg-basil-light px-4 py-3 text-[13px] font-semibold text-basil">{{ success }}</div>
+    {% endif %}
+
+    <!-- Segmented Pill Tabs -->
+    <div class="inline-flex rounded-full bg-white p-1 border border-black/[0.06] shadow-sm">
+      <a href="/admin/shops/{{ shop.id }}?section=orders"
+        class="rounded-full px-5 py-1.5 text-[13px] font-semibold transition {% if active_section == 'orders' %}bg-ink text-white shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
+        Orders ({{ shop_stats.orders_count }})
+      </a>
+      <a href="/admin/shops/{{ shop.id }}?section=menu"
+        class="rounded-full px-5 py-1.5 text-[13px] font-semibold transition {% if active_section == 'menu' %}bg-ink text-white shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
+        Menu ({{ shop_stats.menu_count }})
+      </a>
+      <a href="/admin/shops/{{ shop.id }}?section=details"
+        class="rounded-full px-5 py-1.5 text-[13px] font-semibold transition {% if active_section == 'details' %}bg-ink text-white shadow-sm{% else %}text-muted hover:text-ink{% endif %}">
+        Shop Details
+      </a>
+    </div>
+
+    {% if active_section == 'details' %}
+      <!-- ===== EDIT EVERYTHING ABOUT THE SHOP ===== -->
+      <form method="post" action="/admin/shops/{{ shop.id }}?section=details" enctype="multipart/form-data"
+        class="card max-w-3xl rounded-[22px] p-6 sm:p-7 space-y-4">
+        <h2 class="text-[16px] font-bold text-ink border-b border-black/[0.06] pb-3">Edit shop details</h2>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">Shop name *</label>
+            <input name="name" type="text" required value="{{ shop.name }}" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">Username (URL) *</label>
+            <input name="username" type="text" required value="{{ shop.username }}" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">College *</label>
+            <select name="college_id" class="field h-10 w-full rounded-[10px] px-3 text-[13px]">
+              {% for c in all_colleges %}
+                <option value="{{ c.id }}" {% if c.id == shop.college_id %}selected{% endif %}>{{ c.name }} ({{ c.city }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">Cuisines *</label>
+            <input name="cuisines" type="text" required value="{{ shop.cuisines }}" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-ink mb-1">Address / Gate *</label>
+          <input name="address" type="text" required value="{{ shop.address }}" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">Phone number</label>
+            <input name="phone" type="tel" maxlength="14" value="{{ shop.phone or '' }}" placeholder="10-digit mobile" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">WhatsApp number</label>
+            <input name="whatsapp" type="tel" maxlength="14" value="{{ shop.whatsapp or '' }}" placeholder="Same as phone if blank" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">Delivery fee (₹)</label>
+            <input name="delivery_fee" type="number" min="0" value="{{ shop.delivery_fee }}" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">Prep time</label>
+            <input name="prep_time" type="text" value="{{ shop.prep_time }}" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-ink mb-1">Opening hours</label>
+            <input name="opening_hours" type="text" value="{{ shop.opening_hours or '08:00–21:30' }}" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-ink mb-1">Offer banner</label>
+          <input name="offer" type="text" value="{{ shop.offer or '' }}" placeholder="Optional" class="field h-10 w-full rounded-[10px] px-3 text-[13px]" />
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-ink mb-1">Cover image (upload or URL)</label>
+          <input name="image_file" type="file" accept="image/*" class="field w-full rounded-[10px] px-3 py-2 text-[12px] text-muted" />
+          <input name="image_url" type="url" value="{{ shop.image_url or '' }}" placeholder="Or paste image URL (https://...)" class="field mt-2 h-10 w-full rounded-[10px] px-3 text-[13px]" />
+        </div>
+
+        <div class="rounded-2xl bg-[#F5F5F7] p-4 space-y-3">
+          <div class="flex flex-wrap gap-6 text-[13px]">
+            <label class="inline-flex items-center gap-2 font-semibold text-ink cursor-pointer">
+              <input type="checkbox" name="active" value="1" {% if shop.active %}checked{% endif %} class="h-4 w-4 rounded accent-[#E23744]" />
+              <span>Shop Active (visible to students)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 font-semibold text-ink cursor-pointer">
+              <input type="checkbox" name="is_open" value="1" {% if shop.is_open %}checked{% endif %} class="h-4 w-4 rounded accent-[#1F7A3E]" />
+              <span>Currently Open</span>
+            </label>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-semibold text-muted mb-1">Suspension reason (shown if Active is unchecked)</label>
+            <input name="suspended_reason" type="text" value="{{ shop.suspended_reason or '' }}" placeholder="e.g. Policy violation, fake listing..."
+              class="field h-9 w-full rounded-[10px] px-3 text-[12.5px]" />
+          </div>
+        </div>
+
+        <button type="submit" class="h-10 rounded-xl bg-coral px-6 text-[13px] font-bold text-white hover:bg-coral-dark transition">
+          Save shop details
+        </button>
+      </form>
+
+    {% elif active_section == 'menu' %}
+      <!-- ===== FULL ADMIN MENU CONTROL ===== -->
+      <div class="grid gap-5 lg:grid-cols-3">
+        <!-- Left: Add Dish + Menu Card Photo -->
+        <div class="space-y-5">
+          <form method="post" action="/admin/shops/{{ shop.id }}/menu/add" enctype="multipart/form-data" class="card rounded-[22px] p-5 space-y-3">
+            <h2 class="text-[15px] font-bold text-ink">+ Add new dish</h2>
+            <input name="name" type="text" required placeholder="Dish name *" class="field h-9 w-full rounded-[10px] px-3 text-[13px]" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input name="price" type="number" min="1" required placeholder="Price (₹) *" class="field h-9 w-full rounded-[10px] px-3 text-[13px]" />
+              <select name="is_veg" class="field h-9 w-full rounded-[10px] px-2.5 text-[12.5px]">
+                <option value="1">Veg</option>
+                <option value="0">Non-Veg</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input name="category" type="text" placeholder="Category (e.g. Rolls)" class="field h-9 w-full rounded-[10px] px-3 text-[12.5px]" />
+              <input name="tag" type="text" placeholder="Tag (optional)" class="field h-9 w-full rounded-[10px] px-3 text-[12.5px]" />
+            </div>
+            <input name="description" type="text" placeholder="Short description (optional)" class="field h-9 w-full rounded-[10px] px-3 text-[12.5px]" />
+            <input name="image_file" type="file" accept="image/*" class="field w-full rounded-[10px] px-2.5 py-1.5 text-[11.5px] text-muted" />
+            <input name="image_url" type="url" placeholder="Or image URL (https://...)" class="field h-9 w-full rounded-[10px] px-3 text-[12px]" />
+            <button type="submit" class="h-9 w-full rounded-xl bg-coral text-[12.5px] font-bold text-white hover:bg-coral-dark transition">
+              Add dish to menu
+            </button>
+          </form>
+
+          <!-- Printed Menu Card Photo -->
+          <form method="post" action="/admin/shops/{{ shop.id }}/menu-photo" enctype="multipart/form-data" class="card rounded-[22px] p-5 space-y-3">
+            <h2 class="text-[15px] font-bold text-ink">Menu card photo</h2>
+            {% if shop.menu_photo_url %}
+              <img src="{{ shop.menu_photo_url }}" alt="Menu photo" class="h-36 w-full rounded-xl object-cover border border-black/[0.06]" />
+            {% else %}
+              <p class="text-[12px] text-muted">No menu photo uploaded yet.</p>
+            {% endif %}
+            <input name="menu_photo_file" type="file" accept="image/*" class="field w-full rounded-[10px] px-2.5 py-1.5 text-[11.5px] text-muted" />
+            <input name="menu_photo_url" type="url" placeholder="Or paste photo URL" class="field h-9 w-full rounded-[10px] px-3 text-[12px]" />
+            <div class="flex gap-2">
+              <button type="submit" class="h-9 flex-1 rounded-xl bg-ink text-[12px] font-bold text-white hover:bg-black transition">Save photo</button>
+              {% if shop.menu_photo_url %}
+                <button type="submit" name="remove" value="1" class="h-9 rounded-xl border border-coral/35 px-3 text-[12px] font-bold text-coral hover:bg-coral-light transition">Remove</button>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Edit Every Existing Menu Item -->
+        <div class="lg:col-span-2 space-y-3">
+          {% for item in menu_items %}
+            <div class="card rounded-[18px] p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#F5F5F7] border border-black/[0.05] flex items-center justify-center">
+                    {% if item.image_url %}
+                      <img src="{{ item.image_url }}" alt="{{ item.name }}" class="h-full w-full object-cover" />
+                    {% else %}
+                      <span class="text-xs font-bold text-muted">{{ item.name[:2] | upper }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="inline-flex h-3 w-3 items-center justify-center rounded-sm border {% if item.is_veg %}border-basil{% else %}border-coral{% endif %}">
+                        <span class="h-1.5 w-1.5 rounded-full {% if item.is_veg %}bg-basil{% else %}bg-coral{% endif %}"></span>
+                      </span>
+                      <p class="truncate text-[14px] font-bold text-ink">{{ item.name }}</p>
+                      <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {% if item.available %}bg-basil-light text-basil{% else %}bg-coral-light text-coral{% endif %}">
+                        {{ 'Live' if item.available else 'Hidden' }}
+                      </span>
+                    </div>
+                    <p class="text-[12px] text-muted">{{ item.category or 'Menu' }} · <strong class="text-ink tabular-nums">₹{{ item.price }}</strong>{% if item.description %} · {{ item.description }}{% endif %}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-edit-toggle="{{ item.id }}"
+                    class="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11.5px] font-semibold text-ink hover:bg-black/[0.03] transition">
+                    Edit
+                  </button>
+                  <form method="post" action="/admin/shops/{{ shop.id }}/menu/{{ item.id }}/toggle">
+                    <button type="submit" class="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11.5px] font-semibold text-muted hover:text-ink transition">
+                      {{ 'Hide' if item.available else 'Show' }}
+                    </button>
+                  </form>
+                  <form method="post" action="/admin/shops/{{ shop.id }}/menu/{{ item.id }}/delete" onsubmit="return confirm('Delete this dish?');">
+                    <button type="submit" class="rounded-lg border border-coral/30 px-2.5 py-1 text-[11.5px] font-semibold text-coral hover:bg-coral-light transition">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Collapsible Inline Edit Form -->
+              <form id="edit-form-{{ item.id }}" method="post" action="/admin/shops/{{ shop.id }}/menu/{{ item.id }}/edit" enctype="multipart/form-data"
+                class="hidden mt-3.5 border-t border-black/[0.06] pt-3.5 space-y-2.5">
+                <div class="grid gap-2.5 sm:grid-cols-4">
+                  <input name="name" type="text" required value="{{ item.name }}" placeholder="Dish name" class="field sm:col-span-2 h-9 rounded-lg px-3 text-[12.5px]" />
+                  <input name="price" type="number" min="1" required value="{{ item.price }}" placeholder="Price" class="field h-9 rounded-lg px-3 text-[12.5px]" />
+                  <select name="is_veg" class="field h-9 rounded-lg px-2 text-[12.5px]">
+                    <option value="1" {% if item.is_veg %}selected{% endif %}>Veg</option>
+                    <option value="0" {% if not item.is_veg %}selected{% endif %}>Non-Veg</option>
+                  </select>
+                </div>
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                  <input name="category" type="text" value="{{ item.category or '' }}" placeholder="Category" class="field h-9 rounded-lg px-3 text-[12.5px]" />
+                  <input name="tag" type="text" value="{{ item.tag or '' }}" placeholder="Tag (optional)" class="field h-9 rounded-lg px-3 text-[12.5px]" />
+                </div>
+                <input name="description" type="text" value="{{ item.description or '' }}" placeholder="Description" class="field h-9 w-full rounded-lg px-3 text-[12.5px]" />
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                  <input name="image_file" type="file" accept="image/*" class="field rounded-lg px-2.5 py-1.5 text-[11.5px] text-muted" />
+                  <input name="image_url" type="url" value="{{ item.image_url or '' }}" placeholder="Image URL" class="field h-9 rounded-lg px-3 text-[12px]" />
+                </div>
+                <button type="submit" class="h-8 rounded-lg bg-ink px-4 text-[12px] font-bold text-white hover:bg-black transition">Save changes</button>
+              </form>
+            </div>
+          {% else %}
+            <div class="card rounded-[22px] px-6 py-12 text-center text-[13px] text-muted">
+              No menu items yet. Add one on the left.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    {% else %}
+      <!-- ===== FULL ADMIN ORDER CONTROL ===== -->
+      <div class="card rounded-[22px] overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-[13px]">
+            <thead>
+              <tr class="border-b border-black/[0.06] bg-[#FAFAFC] text-[10.5px] font-bold uppercase tracking-wider text-muted">
+                <th class="px-5 py-3">Order</th>
+                <th class="px-4 py-3">Customer</th>
+                <th class="px-4 py-3">Items</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Payment</th>
+                <th class="px-5 py-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/[0.05]">
+              {% for o in orders %}
+                <tr class="hover:bg-[#FAFAFC] transition">
+                  <td class="px-5 py-3.5 whitespace-nowrap">
+                    <p class="font-bold text-ink">{{ o.order_number }}</p>
+                    <p class="text-[11px] text-muted">{{ o.created_at.strftime('%d %b, %I:%M %p') }}</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p class="font-semibold text-ink">{{ o.customer_name }}</p>
+                    <a href="tel:{{ o.customer_phone }}" class="text-[11.5px] text-coral hover:underline">{{ o.customer_phone }}</a>
+                  </td>
+                  <td class="px-4 py-3.5 text-[12px] text-muted max-w-[240px] truncate">
+                    {% for it in o.items %}{{ it.qty }}× {{ it.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <form method="post" action="/admin/shops/{{ shop.id }}/orders/{{ o.id }}/update">
+                      <select name="status" onchange="this.form.submit()" class="field h-8 rounded-lg px-2 text-[11.5px] font-semibold cursor-pointer">
+                        {% for st in ['Pending', 'Accepted', 'Preparing', 'Out for Delivery', 'Delivered', 'Rejected', 'Cancelled'] %}
+                          <option value="{{ st }}" {% if o.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                      </select>
+                    </form>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <form method="post" action="/admin/shops/{{ shop.id }}/orders/{{ o.id }}/update">
+                      <select name="payment" onchange="this.form.submit()" class="field h-8 rounded-lg px-2 text-[11.5px] font-semibold cursor-pointer">
+                        <option value="unpaid" {% if o.payment_status != 'Paid' %}selected{% endif %}>Unpaid</option>
+                        <option value="upi" {% if o.payment_status == 'Paid' and (o.payment_method or '')|upper == 'UPI' %}selected{% endif %}>Paid · UPI</option>
+                        <option value="cash" {% if o.payment_status == 'Paid' and (o.payment_method or '')|upper == 'CASH' %}selected{% endif %}>Paid · Cash</option>
+                      </select>
+                    </form>
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-extrabold text-ink tabular-nums whitespace-nowrap">₹{{ o.total }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="6" class="px-5 py-12 text-center text-muted">No orders for this shop yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </main>
+
+  <script>
+    document.querySelectorAll('[data-edit-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById('edit-form-' + btn.dataset.editToggle);
+        if (el) el.classList.toggle('hidden');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <title>Order History — gatebite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDF0F1' },
+            basil: { DEFAULT: '#1F7A3E', light: '#EDF7F0' },
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+            subtle: '#98989D',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { background: #F5F5F7; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.065);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px -10px rgba(0,0,0,0.06);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #E83F4C 0%, #DA2E3B 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 14px -4px rgba(226,55,68,0.34);
+      transition: transform 100ms ease-out, filter 120ms ease;
+    }
+    .btn-primary:hover { filter: brightness(1.03); }
+    .btn-primary:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="min-h-screen text-ink font-sans flex flex-col">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="/shops?college_id={{ user.college_id }}" aria-label="Back to shops"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-ink hover:bg-black/[0.03] active:scale-95 transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+        <a href="/" class="inline-flex items-center gap-2 shrink-0">
+          <span class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-coral text-white shadow-[0_2px_8px_rgba(226,55,68,0.28)]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+            </svg>
+          </span>
+          <span class="text-[18px] font-bold italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+        </a>
+        <h1 class="hidden sm:block text-[15px] font-semibold tracking-[-0.02em] text-muted border-l border-black/[0.1] pl-3">Order history</h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="/profile" class="text-[12.5px] font-medium text-muted hover:text-ink transition">Profile</a>
+        <a href="/cart" aria-label="Cart"
+          class="relative flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-ink hover:bg-black/[0.03] transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span id="nav-cart-badge" class="hidden absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold leading-none text-white">0</span>
+        </a>
+        <a href="/logout" class="hidden sm:inline text-[12.5px] font-medium text-muted hover:text-coral transition">Log out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    {% if orders %}
+      <div class="flex items-center justify-between mb-4">
+        <p class="text-[13px] text-muted">
+          <strong class="font-semibold text-ink tabular-nums">{{ orders | length }}</strong>
+          {{ 'order' if (orders | length) == 1 else 'orders' }} placed
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        {% for order in orders %}
+          <article class="card rounded-[20px] p-5">
+            <!-- Header Row -->
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] pb-3.5">
+              <div class="min-w-0">
+                <h2 class="text-[16px] font-semibold tracking-[-0.015em] text-ink truncate">
+                  {{ order.shop.name if order.shop else 'Food Shop' }}
+                </h2>
+                <p class="mt-0.5 text-[12px] text-muted">
+                  <span class="font-medium text-ink">{{ order.order_number }}</span>
+                  · {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                </p>
+              </div>
+
+              <span class="inline-flex items-center rounded-full px-3 py-1 text-[11.5px] font-semibold {% if order.status == 'Pending' %}bg-amber-50 text-amber-700{% elif order.status in ['Rejected', 'Cancelled'] %}bg-coral-light text-coral{% else %}bg-basil-light text-basil{% endif %}">
+                {% if order.status == 'Pending' %}Waiting for acceptance{% else %}{{ order.status }}{% endif %}
+              </span>
+            </div>
+
+            <!-- Itemized List -->
+            <ul class="mt-3 space-y-1.5 text-[13px]">
+              {% for item in order.items %}
+                <li class="flex items-center justify-between gap-3">
+                  <span class="text-ink truncate">
+                    <span class="font-semibold text-muted tabular-nums">{{ item.qty }}×</span>
+                    {{ item.name }}
+                  </span>
+                  <span class="shrink-0 font-medium text-ink tabular-nums">₹{{ item.price * item.qty }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+
+            <!-- Footer Summary -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3 text-[12px]">
+              <p class="text-muted truncate max-w-md">
+                {% if order.hostel or order.room_number %}
+                  Deliver to:
+                  <span class="font-medium text-ink">
+                    {{ order.hostel or '' }}{% if order.hostel and order.room_number %}, {% endif %}{% if order.room_number %}Room {{ order.room_number }}{% endif %}
+                  </span>
+                {% else %}
+                  {{ order.college.short_name if order.college else '' }} campus delivery · UPI or Cash
+                {% endif %}
+              </p>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-[11px] text-subtle tabular-nums">
+                  Delivery: {{ 'Free' if order.delivery_fee == 0 else '₹' ~ order.delivery_fee }}
+                </span>
+                <span class="text-[15px] font-semibold text-ink tabular-nums">₹{{ order.total }}</span>
+              </div>
+            </div>
+            {% if (order.shop and (order.shop.phone or order.shop.whatsapp)) or order.status == 'Pending' or true %}
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-2">
+                  <a href="/orders/{{ order.id }}/bill"
+                    class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-black/[0.1] bg-white px-3 text-[11.5px] font-semibold text-ink hover:bg-black/[0.03] transition">
+                    View bill
+                  </a>
+                  {% if order.shop and order.shop.phone %}
+                    <a href="tel:{{ order.shop.phone }}"
+                      class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-black/[0.1] bg-white px-3 text-[11.5px] font-semibold text-ink hover:bg-black/[0.03] transition">
+                      Call shop ({{ order.shop.phone }})
+                    </a>
+                  {% endif %}
+                  {% if order.shop and order.shop.whatsapp %}
+                    <a href="https://wa.me/91{{ order.shop.whatsapp }}?text={{ ('Hi, regarding my gatebite order ' ~ order.order_number) | urlencode }}" target="_blank" rel="noopener"
+                      class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#25D366] px-3 text-[11.5px] font-semibold text-white hover:brightness-95 transition">
+                      <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.93-5.36 11.93-11.94 0-3.19-1.24-6.19-3.48-8.4ZM12.07 21.8h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.46 4.45-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.85-9.91 9.85Zm5.44-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+                      </svg>
+                      <span>WhatsApp shop</span>
+                    </a>
+                  {% endif %}
+                </div>
+                {% if order.status == 'Pending' %}
+                  <form method="post" action="/orders/{{ order.id }}/cancel" onsubmit="return confirm('Cancel this order?');">
+                    <button type="submit"
+                      class="inline-flex h-8 items-center rounded-lg border border-coral/35 bg-coral-light px-3 text-[11.5px] font-semibold text-coral hover:brightness-95 transition">
+                      Cancel order
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card rounded-[22px] px-6 py-16 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-black/[0.04] text-muted">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>
+          </svg>
+        </div>
+        <h2 class="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-ink">No orders yet</h2>
+        <p class="mt-1 text-[13px] text-muted max-w-sm mx-auto">
+          Once you place an order, its live status, items, and bill summary will appear here.
+        </p>
+        <a href="/shops?college_id={{ user.college_id }}"
+          class="btn-primary mt-5 inline-flex h-10 items-center justify-center rounded-xl px-6 text-[13px] font-semibold text-white">
+          Explore food shops
+        </a>
+      </div>
+    {% endif %}
+  </main>
+
+  <script>
+    (function () {
+      try {
+        const cart = JSON.parse(localStorage.getItem('gatebite_cart') || 'null');
+        const count = cart && cart.items
+          ? Object.values(cart.items).reduce((sum, item) => sum + (item.qty || 0), 0)
+          : 0;
+        const badge = document.getElementById('nav-cart-badge');
+        if (badge && count > 0) {
+          badge.textContent = count;
+          badge.classList.remove('hidden');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

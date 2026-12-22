@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#E23744" />
+  <title>gatebite — Order food from shops around your college</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C42531', light: '#FDECEE' },
+            basil: { DEFAULT: '#267E3E', light: '#EAF6EE' },
+            ink: '#1C1C1C',
+            muted: '#696969',
+            mist: '#F4F4F5',
+            line: '#E8E8E8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { -webkit-tap-highlight-color: transparent; }
+    @media (max-width: 640px) {
+      input { font-size: 16px !important; }
+      #college-input-wrap { height: 52px !important; min-height: 52px !important; }
+    }
+  </style>
+</head>
+<body class="bg-white text-ink font-sans min-h-screen flex flex-col overflow-x-hidden antialiased">
+
+  <!-- Red Hero Section -->
+  <section class="relative bg-coral text-white">
+    <!-- Top Nav -->
+    <header class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <span class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-white text-coral shadow-sm">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+          </svg>
+        </span>
+        <span class="text-xl sm:text-2xl font-black italic tracking-tighter text-white leading-none">gatebite</span>
+      </a>
+
+      <div class="flex items-center gap-3 sm:gap-4 text-sm font-bold">
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="/admin"
+            class="rounded-xl bg-ink px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-black shadow-sm transition">
+            Admin Panel →
+          </a>
+          <a href="/logout" class="hidden sm:inline text-white/95 hover:text-white transition">Log out</a>
+        {% elif current_user and current_user.role == 'shopowner' %}
+          <a href="/owner/dashboard"
+            class="rounded-xl bg-ink px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-black shadow-sm transition">
+            Shop Dashboard →
+          </a>
+          <a href="/logout" class="hidden sm:inline text-white/95 hover:text-white transition">Log out</a>
+        {% elif current_user %}
+          <a href="/profile" class="hidden sm:inline text-xs font-semibold text-white/95 hover:underline">Hi, {{ current_user.name.split()[0] }}</a>
+          <a href="/logout" class="rounded-xl bg-ink px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-black transition">
+            Log out
+          </a>
+        {% else %}
+          <a href="#partner" class="hidden sm:inline text-white/95 hover:text-white transition">Partner with us</a>
+          <a href="/login" class="rounded-xl bg-ink px-4 py-2 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-black transition">
+            Sign in
+          </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- Hero Headline + College Search Box + 2 Feature Cards -->
+    <div class="mx-auto max-w-5xl px-4 pb-10 pt-5 sm:px-6 sm:pb-16 sm:pt-10">
+      <h1 class="mx-auto max-w-2xl text-center text-[30px] leading-[1.12] sm:text-5xl font-black tracking-tight">
+        Order food from shops around your college.
+      </h1>
+      <p class="mx-auto mt-3 max-w-lg text-center text-[13px] sm:text-base text-white/90 font-medium leading-relaxed">
+        Pick your college to browse every nearby food shop and home kitchen — no more calling for numbers.
+      </p>
+
+      <!-- Single College Search Box + Search Button -->
+      <form id="college-search-form" action="/shops" method="get" class="mx-auto mt-6 sm:mt-8 max-w-2xl">
+        <div id="college-box" class="relative flex flex-col sm:flex-row gap-3 sm:gap-0 sm:items-center sm:rounded-2xl sm:bg-white sm:p-1.5 sm:shadow-[0_6px_22px_rgba(0,0,0,0.14)]">
+          <input type="hidden" id="college-id-hidden" name="college_id" value="" />
+
+          <!-- Input + Dropdown wrapper so dropdown stays anchored right below input on mobile -->
+          <div class="relative w-full sm:flex-1 sm:static">
+            <div id="college-input-wrap"
+              class="flex h-[52px] w-full items-center rounded-2xl bg-white px-4 text-ink shadow-[0_4px_16px_rgba(0,0,0,0.12)] sm:h-[46px] sm:shadow-none">
+              <svg class="h-5 w-5 text-coral shrink-0 mr-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+              <input
+                id="college-input"
+                name="college"
+                type="text"
+                autocomplete="off"
+                value="{{ search_query }}"
+                placeholder="Search your college name..."
+                aria-label="Search your college name"
+                class="min-w-0 h-full w-full bg-transparent py-3 text-base sm:text-[15px] font-semibold text-ink placeholder:text-muted placeholder:font-medium outline-none"
+              />
+              <button id="college-clear" type="button" aria-label="Clear" class="hidden ml-2 p-1 text-muted hover:text-ink shrink-0">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Custom Rounded Autocomplete Dropdown (shows results after 2 characters) -->
+            <div id="college-dropdown" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] sm:top-[calc(100%+10px)] z-40 max-h-[260px] sm:max-h-[300px] overflow-y-auto rounded-2xl border border-line bg-white text-ink shadow-[0_14px_36px_rgba(0,0,0,0.20)] divide-y divide-line/60">
+              <div id="college-hint" class="px-4 py-3 text-xs text-muted">Type at least 2 characters to search colleges...</div>
+              {% for c in all_colleges %}
+                <button
+                  type="button"
+                  data-id="{{ c.id }}"
+                  data-name="{{ c.name }}"
+                  data-short="{{ c.short_name }}"
+                  data-city="{{ c.city }}"
+                  class="college-option hidden flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-coral-light/50">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <svg class="h-4 w-4 text-coral mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <div class="min-w-0">
+                      <p class="truncate text-sm font-bold text-ink">{{ c.name }}</p>
+                      <p class="truncate text-xs text-muted">{{ c.city }}</p>
+                    </div>
+                  </div>
+                  <span class="shrink-0 rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                    {{ c.short_name }}
+                  </span>
+                </button>
+              {% endfor %}
+              <div id="college-empty" class="hidden px-4 py-3 text-xs text-muted">No matching colleges found.</div>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="h-[50px] sm:h-[46px] w-full sm:w-auto shrink-0 rounded-2xl sm:rounded-xl bg-ink px-7 text-sm font-extrabold text-white hover:bg-black active:scale-[0.98] transition shadow-[0_4px_16px_rgba(0,0,0,0.14)] sm:shadow-none">
+            Search
+          </button>
+        </div>
+      </form>
+
+      <!-- Two White Feature Cards -->
+      <div class="mx-auto mt-9 sm:mt-10 grid max-w-4xl gap-4 sm:gap-5 sm:grid-cols-2">
+        <a href="#how-it-works"
+          class="group relative flex min-h-[168px] sm:min-h-[196px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 sm:p-6 text-left text-ink shadow-[0_10px_30px_rgba(0,0,0,0.14)] transition hover:-translate-y-0.5 active:scale-[0.99]">
+          <div class="relative z-10 max-w-[64%]">
+            <h2 class="text-lg sm:text-2xl font-black uppercase tracking-tight text-ink">Food Delivery</h2>
+            <p class="mt-0.5 sm:mt-1 text-[11px] sm:text-sm font-semibold uppercase tracking-wide text-muted">From campus shops</p>
+            <span class="mt-2.5 inline-block rounded-full bg-coral-light px-2.5 py-1 text-[11px] font-extrabold text-coral">
+              Instant bill ticket
+            </span>
+          </div>
+          <span class="relative z-10 mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-coral px-4 py-2 text-xs font-extrabold text-white group-hover:bg-coral-dark transition">
+            Explore →
+          </span>
+          <div class="pointer-events-none absolute -bottom-3 -right-3 h-28 w-28 sm:-bottom-4 sm:-right-4 sm:h-40 sm:w-40 overflow-hidden rounded-full border-4 border-white shadow-md bg-mist">
+            <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=400&q=80"
+              alt="Food Delivery" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+          </div>
+        </a>
+
+        <a href="#cities"
+          class="group relative flex min-h-[168px] sm:min-h-[196px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 sm:p-6 text-left text-ink shadow-[0_10px_30px_rgba(0,0,0,0.14)] transition hover:-translate-y-0.5 active:scale-[0.99]">
+          <div class="relative z-10 max-w-[64%]">
+            <h2 class="text-lg sm:text-2xl font-black uppercase tracking-tight text-ink">Home Kitchens</h2>
+            <p class="mt-0.5 sm:mt-1 text-[11px] sm:text-sm font-semibold uppercase tracking-wide text-muted">Fresh daily tiffins</p>
+            <span class="mt-2.5 inline-block rounded-full bg-basil-light px-2.5 py-1 text-[11px] font-extrabold text-basil">
+              Homestyle meals
+            </span>
+          </div>
+          <span class="relative z-10 mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-coral px-4 py-2 text-xs font-extrabold text-white group-hover:bg-coral-dark transition">
+            Explore →
+          </span>
+          <div class="pointer-events-none absolute -bottom-3 -right-3 h-28 w-28 sm:-bottom-4 sm:-right-4 sm:h-40 sm:w-40 overflow-hidden rounded-full border-4 border-white shadow-md bg-mist">
+            <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=400&q=80"
+              alt="Home Kitchens" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How gatebite works -->
+  <section id="how-it-works" class="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <div class="text-center max-w-xl mx-auto">
+      <p class="text-xs font-extrabold uppercase tracking-widest text-coral">Simple &amp; Fast</p>
+      <h2 class="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-ink">How gatebite works</h2>
+      <p class="mt-2.5 text-sm sm:text-base text-muted">Order from your favorite campus food shops in three quick steps — no phone calls or WhatsApp hunting.</p>
+    </div>
+
+    <div class="mt-10 sm:mt-12 grid gap-5 sm:gap-6 md:grid-cols-3">
+      <div class="rounded-3xl border border-line bg-white p-6 sm:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-coral-light text-coral font-black text-lg">1</div>
+        <h3 class="mt-5 text-lg font-extrabold text-ink">Search your college</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">Type your college name in the search bar to see every food shop, cafe, and home kitchen serving your gate.</p>
+      </div>
+
+      <div class="rounded-3xl border border-line bg-white p-6 sm:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-coral-light text-coral font-black text-lg">2</div>
+        <h3 class="mt-5 text-lg font-extrabold text-ink">Browse menus &amp; order</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">Pick a shop, check live prices, add dishes to your cart, and place your order directly without calling anyone.</p>
+      </div>
+
+      <div class="rounded-3xl border border-line bg-white p-6 sm:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-basil-light text-basil font-black text-lg">3</div>
+        <h3 class="mt-5 text-lg font-extrabold text-ink">Get food &amp; pay directly</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">The shop accepts your order, sends a bill ticket, delivers to your hostel, and you pay via UPI or Cash.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cities we serve -->
+  <section id="cities" class="border-y border-line/70 bg-mist/50">
+    <div class="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-ink">Cities we serve</h2>
+          <p class="mt-1 text-sm text-muted">Click a city to quickly search colleges in that area</p>
+        </div>
+        <p class="text-xs font-bold text-coral">{{ all_colleges | length }}+ colleges listed</p>
+      </div>
+
+      <div class="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        {% for city in ['Delhi', 'Noida', 'Mathura', 'Agra', 'Ghaziabad', 'Meerut', 'Lucknow', 'Kanpur', 'Prayagraj', 'Varanasi', 'Bareilly', 'Aligarh', 'Muzaffarnagar'] %}
+          <button type="button" data-city-pick="{{ city }}"
+            class="city-chip flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3.5 text-left text-sm font-bold text-ink transition hover:border-coral hover:text-coral hover:shadow-sm">
+            <span class="truncate">{{ city }}</span>
+            <svg class="h-4 w-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6"/>
+            </svg>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Why gatebite -->
+  <section class="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <div class="text-center max-w-xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-ink">Built for campus life</h2>
+      <p class="mt-2 text-sm sm:text-base text-muted">Everything students and local food shop owners need — in one clean platform.</p>
+    </div>
+
+    <div class="mt-10 grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-coral-light text-coral">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-sm font-extrabold text-ink">College-first discovery</h3>
+        <p class="mt-1 text-xs leading-relaxed text-muted">Only see food shops registered to deliver right outside your own college gate.</p>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-basil-light text-basil">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-sm font-extrabold text-ink">Direct UPI or Cash</h3>
+        <p class="mt-1 text-xs leading-relaxed text-muted">Pay the shop or delivery person directly — no middleman markup on your food.</p>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-sm font-extrabold text-ink">Instant bill tickets</h3>
+        <p class="mt-1 text-xs leading-relaxed text-muted">Every accepted order generates a clear itemized bill for both students and shops.</p>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <h3 class="mt-4 text-sm font-extrabold text-ink">Made for local kitchens</h3>
+        <p class="mt-1 text-xs leading-relaxed text-muted">Helps small dhabas, cafes, and home tiffin kitchens manage menus and daily orders.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partner CTA Banner -->
+  <section id="partner" class="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+    <div class="relative overflow-hidden rounded-3xl bg-[#141416] px-6 py-10 sm:px-12 sm:py-14 text-white">
+      <div class="relative z-10 max-w-xl">
+        <span class="inline-block rounded-full bg-coral/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-coral">
+          For Shop Owners
+        </span>
+        <h2 class="mt-3 text-2xl sm:text-4xl font-black tracking-tight">Own a food shop near a college?</h2>
+        <p class="mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+          List your menu online, receive clean orders instead of messy phone calls, and track your daily sales — free to get started.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#signin" class="rounded-xl bg-coral px-6 py-3 text-sm font-extrabold text-white hover:bg-coral-dark transition">
+            Partner with us →
+          </a>
+          <a href="#how-it-works" class="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition">
+            Learn how it works
+          </a>
+        </div>
+      </div>
+      <div class="pointer-events-none hidden md:block absolute -right-12 -top-12 h-72 w-72 rounded-full bg-coral/20 blur-3xl"></div>
+    </div>
+  </section>
+
+  <!-- Zomato / Swiggy-style Professional Footer -->
+  <footer class="mt-auto bg-[#101012] text-white/80">
+    <div class="mx-auto max-w-6xl px-5 pt-10 pb-8 sm:px-6 sm:pt-12">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5 lg:gap-10">
+        <!-- Brand Column -->
+        <div class="col-span-2 lg:col-span-2">
+          <a href="/" class="inline-flex items-center gap-2.5">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-coral text-white">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+              </svg>
+            </span>
+            <span class="text-2xl font-black italic tracking-tighter text-white leading-none">gatebite</span>
+          </a>
+          <p class="mt-4 max-w-xs text-xs leading-relaxed text-white/60">
+            Connecting college students directly with nearby food shops, cafes, and home tiffin kitchens. No middlemen, no endless calling.
+          </p>
+          <p class="mt-4 text-xs text-white/40">© 2026 gatebite. All rights reserved.</p>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Company</h3>
+          <ul class="mt-4 space-y-2.5 text-xs text-white/65">
+            <li><a href="#how-it-works" class="hover:text-white transition">How it works</a></li>
+            <li><a href="#cities" class="hover:text-white transition">Cities we serve</a></li>
+            <li><a href="#partner" class="hover:text-white transition">Partner with us</a></li>
+            <li><a href="#signin" class="hover:text-white transition">Contact support</a></li>
+          </ul>
+        </div>
+
+        <!-- For Students -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">For Students</h3>
+          <ul class="mt-4 space-y-2.5 text-xs text-white/65">
+            <li><a href="#college-input" class="hover:text-white transition">Find your college</a></li>
+            <li><a href="#how-it-works" class="hover:text-white transition">Food Delivery</a></li>
+            <li><a href="#how-it-works" class="hover:text-white transition">Home Kitchens</a></li>
+            <li><a href="/login" class="hover:text-white transition">Sign in / Register</a></li>
+          </ul>
+        </div>
+
+        <!-- Legal -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Legal</h3>
+          <ul class="mt-4 space-y-2.5 text-xs text-white/65">
+            <li><a href="#" class="hover:text-white transition">Terms &amp; Conditions</a></li>
+            <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-white transition">Direct Payment Notice</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-white/10 pt-6 text-[11px] text-white/50 text-center sm:text-left">
+        <p>By continuing past this page, you agree to our Terms of Service and Privacy Policy.</p>
+        <p>Pay shops directly via <strong class="text-white/80">UPI or Cash</strong>.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const box = document.getElementById('college-box');
+      const input = document.getElementById('college-input');
+      const clearBtn = document.getElementById('college-clear');
+      const dropdown = document.getElementById('college-dropdown');
+      const options = Array.from(dropdown.querySelectorAll('.college-option'));
+      const hint = document.getElementById('college-hint');
+      const empty = document.getElementById('college-empty');
+
+      function updateClear() {
+        clearBtn.classList.toggle('hidden', !input.value);
+      }
+      function filter() {
+        const q = input.value.trim().toLowerCase();
+        updateClear();
+        if (q.length < 2) {
+          hint.classList.remove('hidden');
+          empty.classList.add('hidden');
+          options.forEach((btn) => btn.classList.add('hidden'));
+          return;
+        }
+        hint.classList.add('hidden');
+        let count = 0;
+        options.forEach((btn) => {
+          const match =
+            btn.dataset.name.toLowerCase().includes(q) ||
+            btn.dataset.short.toLowerCase().includes(q) ||
+            btn.dataset.city.toLowerCase().includes(q);
+          btn.classList.toggle('hidden', !match);
+          if (match) count++;
+        });
+        empty.classList.toggle('hidden', count > 0);
+      }
+      function open() {
+        filter();
+        dropdown.classList.remove('hidden');
+      }
+      function close() {
+        dropdown.classList.add('hidden');
+      }
+
+      const idHidden = document.getElementById('college-id-hidden');
+      input.addEventListener('focus', open);
+      input.addEventListener('input', () => {
+        idHidden.value = '';
+        open();
+      });
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        idHidden.value = '';
+        input.focus();
+        open();
+      });
+      options.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          input.value = btn.dataset.name;
+          idHidden.value = btn.dataset.id;
+          updateClear();
+          close();
+          document.getElementById('college-search-form').submit();
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!box.contains(e.target)) close();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+      document.querySelectorAll('.city-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          input.value = chip.dataset.cityPick;
+          idHidden.value = '';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => {
+            input.focus();
+            open();
+          }, 300);
+        });
+      });
+      updateClear();
+    })();
+  </script>
+</body>
+</html>

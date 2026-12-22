@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <title>My Profile — gatebite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDF0F1' },
+            basil: { DEFAULT: '#1F7A3E', light: '#EDF7F0' },
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+            subtle: '#98989D',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { background: #F5F5F7; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.065);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px -10px rgba(0,0,0,0.06);
+    }
+    .field-input {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.11);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .field-input:focus,
+    .field-input:focus-within {
+      outline: none;
+      border-color: #E23744;
+      box-shadow: 0 0 0 3.5px rgba(226, 55, 68, 0.13);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #E83F4C 0%, #DA2E3B 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 14px -4px rgba(226,55,68,0.34);
+      transition: transform 100ms ease-out, filter 120ms ease;
+    }
+    .btn-primary:hover { filter: brightness(1.03); }
+    .btn-primary:active { transform: scale(0.98); }
+    @media (max-width: 640px) {
+      input { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-ink font-sans flex flex-col">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="/shops?college_id={{ user.college_id }}" aria-label="Back to shops"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-ink hover:bg-black/[0.03] active:scale-95 transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+        <a href="/" class="inline-flex items-center gap-2 shrink-0">
+          <span class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-coral text-white shadow-[0_2px_8px_rgba(226,55,68,0.28)]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+            </svg>
+          </span>
+          <span class="text-[18px] font-bold italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="/cart" aria-label="Cart"
+          class="relative flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-ink hover:bg-black/[0.03] transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span id="nav-cart-badge" class="hidden absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold leading-none text-white">0</span>
+        </a>
+        <a href="/logout"
+          class="text-[12.5px] font-medium text-muted hover:text-coral transition">
+          Log out
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Clean Profile Summary Header -->
+    <div class="card rounded-[20px] p-5 sm:p-6 flex items-center gap-4">
+      <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-coral-light text-lg font-bold text-coral">
+        {{ user.name[:1] | upper }}
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-[20px] font-semibold tracking-[-0.02em] text-ink truncate">{{ user.name }}</h1>
+          <span class="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-[10.5px] font-semibold capitalize text-muted">
+            {{ user.role }}
+          </span>
+        </div>
+        <p class="mt-0.5 text-[13px] text-muted truncate">{{ user.identifier }}</p>
+        <p class="mt-0.5 text-[12px] text-subtle truncate">
+          {{ user.college.name }}{% if user.hostel %} · {{ user.hostel }}{% endif %}{% if user.room_number %}, Room {{ user.room_number }}{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <section class="mt-5 card rounded-[20px] p-5 sm:p-7">
+        <h2 class="text-[17px] font-semibold tracking-[-0.015em] text-ink">Account &amp; delivery details</h2>
+        <p class="mt-0.5 text-[12.5px] text-muted">Used to auto-fill your delivery address when ordering.</p>
+
+        <form method="post" action="/profile" class="mt-5 space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="pf-name" class="block text-[12px] font-medium text-[#3A3A3C] mb-1.5">Full name</label>
+              <input id="pf-name" name="name" type="text" required value="{{ user.name }}"
+                class="field-input h-10 w-full rounded-[10px] px-3.5 text-[13.5px] text-ink" />
+            </div>
+            <div>
+              <label for="pf-identifier" class="block text-[12px] font-medium text-[#3A3A3C] mb-1.5">Email or phone</label>
+              <input id="pf-identifier" name="identifier" type="text" required value="{{ user.identifier }}"
+                class="field-input h-10 w-full rounded-[10px] px-3.5 text-[13.5px] text-ink" />
+            </div>
+          </div>
+
+          <div id="pf-college-wrap" class="relative">
+            <label for="pf-college-input" class="block text-[12px] font-medium text-[#3A3A3C] mb-1.5">Default college</label>
+            <input type="hidden" id="pf-college-id" name="college_id" value="{{ user.college_id }}" />
+            <div class="field-input flex h-10 items-center rounded-[10px] px-3">
+              <svg class="h-3.5 w-3.5 text-coral shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+              <input id="pf-college-input" type="text" autocomplete="off" value="{{ user.college.name }}"
+                placeholder="Type 2+ letters to search college..."
+                class="min-w-0 w-full bg-transparent text-[13.5px] text-ink outline-none" />
+            </div>
+
+            <div id="pf-college-dropdown"
+              class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-52 overflow-y-auto rounded-[14px] border border-black/[0.08] bg-white shadow-[0_14px_36px_rgba(0,0,0,0.12)] divide-y divide-black/[0.05]">
+              <div id="pf-college-hint" class="px-3.5 py-2.5 text-[12px] text-muted">Type at least 2 characters to search…</div>
+              {% for c in all_colleges %}
+                <button type="button"
+                  data-id="{{ c.id }}"
+                  data-name="{{ c.name }}"
+                  data-short="{{ c.short_name }}"
+                  data-city="{{ c.city }}"
+                  class="pf-college-opt hidden flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left hover:bg-coral-light/60 transition-colors">
+                  <div class="min-w-0">
+                    <p class="truncate text-[12.5px] font-medium text-ink">{{ c.name }}</p>
+                    <p class="truncate text-[11px] text-muted">{{ c.city }}</p>
+                  </div>
+                  <span class="shrink-0 rounded-full bg-black/[0.05] px-2 py-0.5 text-[10px] font-medium text-muted">{{ c.short_name }}</span>
+                </button>
+              {% endfor %}
+              <div id="pf-college-empty" class="hidden px-3.5 py-2.5 text-[12px] text-muted">No matching colleges.</div>
+            </div>
+          </div>
+
+          <div class="border-t border-black/[0.06] pt-4">
+            <h3 class="text-[13px] font-semibold text-ink">Delivery location</h3>
+            <p class="mt-0.5 text-[11.5px] text-muted">Where food shops should deliver your order on campus.</p>
+
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="pf-hostel" class="block text-[12px] font-medium text-[#3A3A3C] mb-1.5">Hostel / Block / PG</label>
+                <input id="pf-hostel" name="hostel" type="text" value="{{ user.hostel or '' }}"
+                  placeholder="e.g. Hostel Block B"
+                  class="field-input h-10 w-full rounded-[10px] px-3.5 text-[13.5px] text-ink placeholder:text-subtle" />
+              </div>
+              <div>
+                <label for="pf-room" class="block text-[12px] font-medium text-[#3A3A3C] mb-1.5">Room number</label>
+                <input id="pf-room" name="room_number" type="text" value="{{ user.room_number or '' }}"
+                  placeholder="e.g. 204"
+                  class="field-input h-10 w-full rounded-[10px] px-3.5 text-[13.5px] text-ink placeholder:text-subtle" />
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <label for="pf-landmark" class="block text-[12px] font-medium text-[#3A3A3C] mb-1.5">Landmark / Gate note</label>
+              <input id="pf-landmark" name="landmark" type="text" value="{{ user.landmark or '' }}"
+                placeholder="e.g. Near Main Gate, call on arrival"
+                class="field-input h-10 w-full rounded-[10px] px-3.5 text-[13.5px] text-ink placeholder:text-subtle" />
+            </div>
+          </div>
+
+          {% if error %}
+            <div class="rounded-[10px] bg-coral-light px-3 py-2 text-[12px] font-medium text-coral">{{ error }}</div>
+          {% endif %}
+          {% if success %}
+            <div class="rounded-[10px] bg-basil-light px-3 py-2 text-[12px] font-medium text-basil">{{ success }}</div>
+          {% endif %}
+
+          <button type="submit"
+            class="btn-primary h-10 rounded-[11px] px-6 text-[13px] font-semibold text-white">
+            Save changes
+          </button>
+        </form>
+
+        <!-- Extra Saved Addresses -->
+        <div class="mt-7 border-t border-black/[0.06] pt-6">
+          <div>
+            <h3 class="text-[15px] font-semibold tracking-[-0.015em] text-ink">Other saved addresses</h3>
+            <p class="mt-0.5 text-[12px] text-muted">Your default address is above. Add extra campus spots here to reuse at checkout.</p>
+          </div>
+
+          {% if addresses %}
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              {% for addr in addresses %}
+                <div class="rounded-2xl border border-black/[0.08] bg-white p-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[12.5px] font-semibold text-ink">{{ addr.label }}</span>
+                  </div>
+                  <p class="mt-1 text-[12px] text-muted">
+                    {{ addr.hostel }}{% if addr.room_number %}, Room {{ addr.room_number }}{% endif %}
+                  </p>
+                  {% if addr.landmark %}
+                    <p class="mt-0.5 text-[11px] text-subtle">{{ addr.landmark }}</p>
+                  {% endif %}
+                  <div class="mt-3 flex items-center gap-3 text-[11px] font-semibold">
+                    <button type="button" data-edit-toggle="edit-addr-{{ addr.id }}"
+                      class="text-ink hover:text-coral hover:underline">Edit</button>
+                    <form method="post" action="/addresses/{{ addr.id }}/delete">
+                      <button type="submit" class="text-muted hover:text-coral">Delete</button>
+                    </form>
+                  </div>
+
+                  <!-- Inline Edit Form -->
+                  <form id="edit-addr-{{ addr.id }}" method="post" action="/addresses/{{ addr.id }}/edit"
+                    class="hidden mt-3 border-t border-black/[0.08] pt-3 space-y-2">
+                    <input name="label" type="text" value="{{ addr.label }}" placeholder="Label"
+                      class="field-input h-8 w-full rounded-lg px-2.5 text-[12px] text-ink" />
+                    <input name="hostel" type="text" required value="{{ addr.hostel }}" placeholder="Hostel / Building *"
+                      class="field-input h-8 w-full rounded-lg px-2.5 text-[12px] text-ink" />
+                    <div class="grid grid-cols-2 gap-2">
+                      <input name="room_number" type="text" value="{{ addr.room_number or '' }}" placeholder="Room no."
+                        class="field-input h-8 w-full rounded-lg px-2.5 text-[12px] text-ink" />
+                      <input name="landmark" type="text" value="{{ addr.landmark or '' }}" placeholder="Landmark"
+                        class="field-input h-8 w-full rounded-lg px-2.5 text-[12px] text-ink" />
+                    </div>
+                    <div class="flex items-center gap-2 pt-0.5">
+                      <button type="submit" class="h-8 rounded-lg bg-coral px-3 text-[11px] font-semibold text-white hover:bg-coral-dark transition">Save</button>
+                      <button type="button" data-edit-cancel="edit-addr-{{ addr.id }}" class="h-8 rounded-lg border border-black/[0.1] bg-white px-3 text-[11px] font-medium text-muted hover:text-ink transition">Cancel</button>
+                    </div>
+                  </form>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post" action="/addresses" class="mt-4 rounded-2xl border border-dashed border-black/[0.12] bg-[#FAFAFC] p-4 space-y-3">
+            <p class="text-[12px] font-semibold text-ink">+ Add a new address</p>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <input name="label" type="text" placeholder="Label (e.g. Library, PG)"
+                class="field-input h-9 rounded-[10px] px-3 text-[12.5px] text-ink placeholder:text-subtle" />
+              <input name="hostel" type="text" required placeholder="Hostel / Building *"
+                class="field-input h-9 rounded-[10px] px-3 text-[12.5px] text-ink placeholder:text-subtle" />
+              <input name="room_number" type="text" placeholder="Room no."
+                class="field-input h-9 rounded-[10px] px-3 text-[12.5px] text-ink placeholder:text-subtle" />
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+              <input name="landmark" type="text" placeholder="Landmark / Gate note (optional)"
+                class="field-input h-9 flex-1 rounded-[10px] px-3 text-[12.5px] text-ink placeholder:text-subtle" />
+              <button type="submit"
+                class="h-9 shrink-0 rounded-[10px] bg-ink px-4 text-[12px] font-semibold text-white hover:bg-black transition">
+                Add address
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+  </main>
+
+  <script>
+    (function () {
+      try {
+        const cart = JSON.parse(localStorage.getItem('gatebite_cart') || 'null');
+        const count = cart && cart.items
+          ? Object.values(cart.items).reduce((sum, item) => sum + (item.qty || 0), 0)
+          : 0;
+        const navBadge = document.getElementById('nav-cart-badge');
+        if (count > 0) {
+          navBadge.textContent = count;
+          navBadge.classList.remove('hidden');
+        }
+      } catch (e) {}
+
+      const wrap = document.getElementById('pf-college-wrap');
+      const input = document.getElementById('pf-college-input');
+      const idInput = document.getElementById('pf-college-id');
+      const dropdown = document.getElementById('pf-college-dropdown');
+      const hint = document.getElementById('pf-college-hint');
+      const empty = document.getElementById('pf-college-empty');
+      const opts = Array.from(dropdown.querySelectorAll('.pf-college-opt'));
+
+      function filter() {
+        const q = input.value.trim().toLowerCase();
+        if (q.length < 2) {
+          hint.classList.remove('hidden');
+          empty.classList.add('hidden');
+          opts.forEach((b) => b.classList.add('hidden'));
+          return;
+        }
+        hint.classList.add('hidden');
+        let count = 0;
+        opts.forEach((b) => {
+          const match =
+            b.dataset.name.toLowerCase().includes(q) ||
+            b.dataset.short.toLowerCase().includes(q) ||
+            b.dataset.city.toLowerCase().includes(q);
+          b.classList.toggle('hidden', !match);
+          if (match) count++;
+        });
+        empty.classList.toggle('hidden', count > 0);
+      }
+
+      input.addEventListener('focus', () => { filter(); dropdown.classList.remove('hidden'); });
+      input.addEventListener('input', () => { idInput.value = ''; filter(); dropdown.classList.remove('hidden'); });
+      opts.forEach((b) => {
+        b.addEventListener('click', () => {
+          input.value = b.dataset.name;
+          idInput.value = b.dataset.id;
+          dropdown.classList.add('hidden');
+        });
+      });
+      document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) dropdown.classList.add('hidden'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dropdown.classList.add('hidden'); });
+
+      // Inline address edit toggle
+      document.querySelectorAll('[data-edit-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.editToggle).classList.toggle('hidden');
+        });
+      });
+      document.querySelectorAll('[data-edit-cancel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.editCancel).classList.add('hidden');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

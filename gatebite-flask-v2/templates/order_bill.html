@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <title>Bill {{ order.order_number }} — gatebite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDF0F1' },
+            basil: { DEFAULT: '#1F7A3E', light: '#EDF7F0' },
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+            subtle: '#98989D',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { background: #F5F5F7; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.065);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px -10px rgba(0,0,0,0.06);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #E83F4C 0%, #DA2E3B 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 14px -4px rgba(226,55,68,0.34);
+    }
+    @media print {
+      body { background: #FFFFFF !important; }
+      header, .no-print { display: none !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .card { border: 1px solid #E5E7EB !important; box-shadow: none !important; border-radius: 12px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-ink font-sans flex flex-col">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="{{ '/owner/dashboard?tab=bills' if is_owner else '/orders' }}" aria-label="Back"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-ink hover:bg-black/[0.03] active:scale-95 transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+        <a href="/" class="inline-flex items-center gap-2 shrink-0">
+          <span class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-coral text-white shadow-[0_2px_8px_rgba(226,55,68,0.28)]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+            </svg>
+          </span>
+          <span class="text-[18px] font-bold italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        {% if is_owner and wa_bill_url %}
+          <a href="{{ wa_bill_url }}" target="_blank" rel="noopener"
+            class="inline-flex h-9 items-center justify-center rounded-xl bg-[#25D366] px-3.5 text-[12px] font-semibold text-white hover:brightness-95 transition">
+            Send WhatsApp
+          </a>
+        {% endif %}
+        <button type="button" onclick="window.print()"
+          class="btn-primary inline-flex h-9 items-center justify-center rounded-xl px-4 text-[12.5px] font-semibold text-white hover:brightness-105 transition">
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <article class="card rounded-[22px] p-6 sm:p-8">
+      <!-- Bill Header -->
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-black/[0.08] pb-5">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-subtle">Order Bill</p>
+          <h1 class="mt-0.5 text-[22px] font-bold tracking-[-0.025em] text-ink">
+            {{ order.shop.name if order.shop else 'Food Shop' }}
+          </h1>
+          {% if order.shop %}
+            <p class="mt-0.5 text-[12.5px] text-muted">{{ order.shop.address }}</p>
+            {% if order.shop.phone %}
+              <p class="text-[12px] text-muted">Phone: {{ order.shop.phone }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <div class="text-left sm:text-right">
+          <p class="text-[14px] font-bold text-ink">{{ order.order_number }}</p>
+          <p class="mt-0.5 text-[12px] text-muted">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+          <span class="mt-2 inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-semibold {% if order.status == 'Pending' %}bg-amber-50 text-amber-700{% elif order.status in ['Rejected', 'Cancelled'] %}bg-coral-light text-coral{% else %}bg-basil-light text-basil{% endif %}">
+            {{ order.status }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Customer & Delivery Details -->
+      <div class="grid gap-4 border-b border-black/[0.08] py-4 sm:grid-cols-2 text-[12.5px]">
+        <div>
+          <p class="text-[10.5px] font-semibold uppercase tracking-wider text-subtle">Customer</p>
+          <p class="mt-1 font-semibold text-ink">{{ order.customer_name }}</p>
+          <p class="text-muted">{{ order.customer_phone }}</p>
+        </div>
+        <div>
+          <p class="text-[10.5px] font-semibold uppercase tracking-wider text-subtle">Delivery Address</p>
+          <p class="mt-1 text-ink">
+            {{ order.hostel or 'Campus delivery' }}{% if order.room_number %}, Room {{ order.room_number }}{% endif %}
+          </p>
+          {% if order.landmark %}
+            <p class="text-muted">{{ order.landmark }}</p>
+          {% endif %}
+          {% if order.college %}
+            <p class="text-muted">{{ order.college.name }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Itemized Table -->
+      <table class="mt-4 w-full text-[13px]">
+        <thead>
+          <tr class="border-b border-black/[0.08] text-left text-[11px] font-semibold uppercase tracking-wider text-subtle">
+            <th class="pb-2">Item</th>
+            <th class="pb-2 text-center">Qty</th>
+            <th class="pb-2 text-right">Rate</th>
+            <th class="pb-2 text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-black/[0.05]">
+          {% for item in order.items %}
+            <tr>
+              <td class="py-2.5 font-medium text-ink">{{ item.name }}</td>
+              <td class="py-2.5 text-center text-muted tabular-nums">{{ item.qty }}</td>
+              <td class="py-2.5 text-right text-muted tabular-nums">₹{{ item.price }}</td>
+              <td class="py-2.5 text-right font-semibold text-ink tabular-nums">₹{{ item.price * item.qty }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Totals -->
+      <div class="mt-4 space-y-2 border-t border-black/[0.08] pt-4 text-[13px]">
+        <div class="flex justify-between text-muted">
+          <span>Item subtotal</span>
+          <span class="font-medium text-ink tabular-nums">₹{{ order.subtotal }}</span>
+        </div>
+        <div class="flex justify-between text-muted">
+          <span>Delivery fee</span>
+          <span class="font-medium {% if order.delivery_fee == 0 %}text-basil{% else %}text-ink{% endif %} tabular-nums">
+            {{ 'Free' if order.delivery_fee == 0 else '₹' ~ order.delivery_fee }}
+          </span>
+        </div>
+        <div class="flex justify-between border-t border-black/[0.08] pt-3 text-[16px] font-bold text-ink">
+          <span>Total bill</span>
+          <span class="tabular-nums">₹{{ order.total }}</span>
+        </div>
+      </div>
+
+      <p class="mt-5 rounded-xl bg-[#F5F5F7] px-4 py-3 text-center text-[11.5px] text-muted">
+        Direct payment to the shop via <strong class="font-semibold text-ink">UPI or Cash</strong> upon delivery.
+      </p>
+    </article>
+
+    <div class="no-print mt-4 text-center">
+      <a href="{{ '/owner/dashboard?tab=bills' if is_owner else '/orders' }}" class="text-[12.5px] font-semibold text-coral hover:underline">
+        ← Back to {{ 'bills' if is_owner else 'order history' }}
+      </a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>{{ shop.name }} — gatebite Shop Partner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDECEE' },
+            basil: { DEFAULT: '#267E3E', light: '#EAF6EE' },
+            ink: '#1C1C1C',
+            muted: '#696969',
+            subtle: '#9C9C9C',
+            mist: '#F4F4F5',
+            line: '#E8E8E8',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header, aside, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-ink font-sans flex flex-col">
+
+  <!-- Clean Top Header -->
+  <header class="sticky top-0 z-30 border-b border-line bg-white">
+    <div class="mx-auto flex max-w-[1380px] items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <a href="/owner/dashboard" class="flex items-center gap-2 min-w-0">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-coral text-white shadow-[0_2px_8px_rgba(226,55,68,0.28)]">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+          </svg>
+        </span>
+        <span class="text-[20px] font-black italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+        <span class="text-[12.5px] font-medium text-muted whitespace-nowrap">Shop Partner</span>
+      </a>
+
+      <div class="flex items-center gap-4 text-[13px] shrink-0">
+        <span class="hidden sm:inline font-bold text-ink">{{ user.name }}</span>
+        <a href="/logout" class="font-medium text-muted hover:text-coral transition">Log out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Two-Column Workspace -->
+  <div class="mx-auto flex w-full max-w-[1380px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row md:items-start md:gap-8 md:py-7">
+
+    <!-- Left Sidebar Card -->
+    <aside class="w-full shrink-0 rounded-2xl border border-line bg-white p-4 md:sticky md:top-20 md:w-[258px]">
+      <!-- Shop Name + Open Status -->
+      <div class="px-1">
+        <h2 class="truncate text-[16px] font-extrabold tracking-[-0.015em] text-ink">{{ shop.name }}</h2>
+        <p class="mt-0.5 flex items-center gap-1.5 text-[12px] font-medium {% if shop.is_open %}text-basil{% else %}text-muted{% endif %}">
+          <span class="h-1.5 w-1.5 rounded-full {% if shop.is_open %}bg-basil{% else %}bg-muted{% endif %}"></span>
+          <span>{% if shop.is_open %}Open now{% else %}Currently closed{% endif %}</span>
+        </p>
+      </div>
+
+      <!-- Open / Close Shop Toggle Button -->
+      {% if shop.active %}
+        <form method="post" action="/owner/shop/toggle-open" class="mt-4">
+          {% if shop.is_open %}
+            <button type="submit"
+              class="flex h-10 w-full items-center justify-center rounded-xl bg-coral-light text-[13px] font-bold text-coral hover:brightness-95 active:scale-[0.98] transition">
+              Close shop
+            </button>
+          {% else %}
+            <button type="submit"
+              class="flex h-10 w-full items-center justify-center rounded-xl bg-basil text-[13px] font-bold text-white hover:brightness-95 active:scale-[0.98] transition">
+              Open shop now
+            </button>
+          {% endif %}
+        </form>
+      {% else %}
+        <div class="mt-4 flex h-10 w-full items-center justify-center rounded-xl bg-coral-light text-[12.5px] font-bold text-coral">
+          Suspended by Admin
+        </div>
+      {% endif %}
+
+      <!-- Sidebar Navigation -->
+      <nav class="mt-4 flex gap-1 overflow-x-auto no-scrollbar md:flex-col md:overflow-visible">
+        <a href="/owner/dashboard?tab=orders"
+          class="shrink-0 rounded-xl px-3.5 py-2.5 text-[13.5px] transition {% if active_tab == 'orders' %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Orders
+        </a>
+        <a href="/owner/menu"
+          class="shrink-0 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium text-muted hover:bg-mist hover:text-ink transition">
+          Menu
+        </a>
+        <a href="/owner/dashboard?tab=bills"
+          class="shrink-0 rounded-xl px-3.5 py-2.5 text-[13.5px] transition {% if active_tab == 'bills' %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Bills
+        </a>
+        <a href="/owner/dashboard?tab=customers"
+          class="shrink-0 rounded-xl px-3.5 py-2.5 text-[13.5px] transition {% if active_tab == 'customers' %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Customers
+        </a>
+        <a href="/owner/dashboard?tab=summary"
+          class="shrink-0 rounded-xl px-3.5 py-2.5 text-[13.5px] transition {% if active_tab == 'summary' %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Summary
+        </a>
+        <a href="/owner/settings"
+          class="shrink-0 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium text-muted hover:bg-mist hover:text-ink transition">
+          Shop profile
+        </a>
+      </nav>
+
+      <!-- Public Store Link -->
+      <div class="mt-5 border-t border-line pt-4">
+        <p class="px-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">Your store link</p>
+        <a href="/shop/{{ shop.username }}" target="_blank"
+          class="mt-2 block truncate rounded-xl bg-mist px-3 py-2 text-[12.5px] font-bold text-coral hover:bg-coral-light transition">
+          /shop/{{ shop.username }}
+        </a>
+      </div>
+    </aside>
+
+    <!-- Right Main Content Area -->
+    <main class="min-w-0 flex-1">
+      {% if not shop.active %}
+        <div class="no-print mb-5 rounded-2xl border border-coral/35 bg-coral-light p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[15px] font-extrabold text-coral">Your shop has been suspended by Admin</p>
+              <p class="mt-1 text-[13px] text-ink">
+                <strong>Reason:</strong> {{ shop.suspended_reason or 'Policy or account review. Your shop is hidden from students until reactivated.' }}
+              </p>
+            </div>
+            <a href="{{ 'mailto:' ~ admin_contact ~ '?subject=Shop%20Suspension%20Review%20-%20' ~ (shop.name | urlencode) if '@' in admin_contact else 'tel:' ~ admin_contact }}"
+              class="shrink-0 rounded-xl bg-coral px-4 py-2 text-[12px] font-bold text-white hover:bg-coral-dark transition">
+              Contact Admin ({{ admin_contact }})
+            </a>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Live New-Order Alert Banner (shown when polling detects a new Pending order) -->
+      <div id="live-order-banner" class="hidden no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-coral/30 bg-coral-light px-4 py-3 text-[13px]">
+        <p class="font-bold text-coral">
+          <span id="live-order-text">New order received!</span>
+        </p>
+        <button type="button" onclick="window.location.href='/owner/dashboard?tab=orders&section=new'"
+          class="rounded-xl bg-coral px-3.5 py-1.5 text-[12px] font-bold text-white hover:bg-coral-dark transition">
+          Refresh orders
+        </button>
+      </div>
+
+      {% if active_tab == 'bills' %}
+        <!-- ===== BILLS TAB ===== -->
+        <h1 class="text-[28px] font-black tracking-[-0.025em] text-ink">Bills</h1>
+        <p class="mt-1 text-[13px] text-muted">Tap <strong>Print bill</strong> or send directly to the student on WhatsApp.</p>
+
+        {% set billable_orders = pending_orders + active_orders + completed_orders %}
+        {% if billable_orders %}
+          <div class="mt-5 rounded-2xl border border-line bg-white divide-y divide-line">
+            {% for o in billable_orders %}
+              <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="text-[14px] font-extrabold text-ink">{{ o.order_number }}</p>
+                    <span class="rounded-full bg-mist px-2 py-0.5 text-[10.5px] font-semibold text-muted">{{ o.status }}</span>
+                    <button type="button"
+                      data-pay-btn="1"
+                      data-order-id="{{ o.id }}"
+                      data-order-number="{{ o.order_number }}"
+                      data-order-total="{{ o.total }}"
+                      data-paid="{{ '1' if o.payment_status == 'Paid' else '0' }}"
+                      data-method="{{ o.payment_method or '' }}"
+                      data-next-tab="bills"
+                      data-next-section="new"
+                      class="no-print rounded-full px-2.5 py-0.5 text-[10.5px] font-bold transition {% if o.payment_status == 'Paid' %}bg-basil-light text-basil hover:brightness-95{% else %}bg-amber-50 text-amber-700 hover:bg-amber-100{% endif %}">
+                      {% if o.payment_status == 'Paid' %}Paid · {{ o.payment_method or 'Direct' }}{% else %}Mark paid{% endif %}
+                    </button>
+                  </div>
+                  <p class="mt-0.5 text-[12px] text-muted">
+                    {{ o.customer_name }} · <a href="tel:{{ o.customer_phone }}" class="font-semibold text-coral hover:underline">{{ o.customer_phone }}</a> · {{ o.created_at.strftime('%d %b, %I:%M %p') }}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="text-[15px] font-extrabold text-ink tabular-nums mr-1">₹{{ o.total }}</span>
+                  <a href="/owner/orders/{{ o.id }}/bill"
+                    class="no-print inline-flex h-8 items-center rounded-lg border border-line bg-white px-3 text-[11.5px] font-semibold text-ink hover:bg-mist transition">
+                    Bill
+                  </a>
+                  {% if wa_bill_urls.get(o.id) %}
+                    <a href="{{ wa_bill_urls.get(o.id) }}" target="_blank" rel="noopener" aria-label="Send bill on WhatsApp" title="Send bill on WhatsApp"
+                      class="no-print flex h-8 w-8 items-center justify-center rounded-full bg-[#25D366] text-white hover:brightness-95 transition">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.93-5.36 11.93-11.94 0-3.19-1.24-6.19-3.48-8.4ZM12.07 21.8h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.46 4.45-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.85-9.91 9.85Zm5.44-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="mt-5 flex min-h-[180px] items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center text-[14px] text-muted">
+            No bills generated yet.
+          </div>
+        {% endif %}
+
+      {% elif active_tab == 'customers' %}
+        <!-- ===== CUSTOMERS TAB ===== -->
+        <h1 class="text-[28px] font-black tracking-[-0.025em] text-ink">Customers</h1>
+        <p class="mt-1 text-[13px] text-muted">Students who have ordered from {{ shop.name }} ({{ customers | length }} total).</p>
+
+        {% if customers %}
+          <div class="mt-5 overflow-x-auto rounded-2xl border border-line bg-white">
+            <table class="w-full text-left text-[13px]">
+              <thead>
+                <tr class="border-b border-line bg-mist/60 text-[11px] font-bold uppercase tracking-wider text-muted">
+                  <th class="px-4 py-3">Customer</th>
+                  <th class="px-4 py-3">Phone</th>
+                  <th class="px-4 py-3">Location</th>
+                  <th class="px-4 py-3 text-center">Orders</th>
+                  <th class="px-4 py-3 text-right">Order Value</th>
+                  <th class="px-4 py-3 text-right">Paid</th>
+                  <th class="px-4 py-3 text-right">Last Order</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                {% for c in customers %}
+                  <tr class="hover:bg-mist/30 transition">
+                    <td class="px-4 py-3 font-bold text-ink whitespace-nowrap">{{ c.name }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <a href="tel:{{ c.phone }}" class="font-semibold text-coral hover:underline">{{ c.phone }}</a>
+                    </td>
+                    <td class="px-4 py-3 text-muted">{{ c.last_location }}</td>
+                    <td class="px-4 py-3 text-center tabular-nums">
+                      <span class="font-bold text-ink">{{ c.orders_count }}</span>
+                      {% if c.orders_count > 1 %}
+                        <span class="ml-1 rounded-full bg-coral-light px-1.5 py-0.5 text-[10px] font-bold text-coral">Repeat</span>
+                      {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-right font-semibold text-ink tabular-nums">₹{{ c.gross_total }}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-basil tabular-nums">₹{{ c.paid_total }}</td>
+                    <td class="px-4 py-3 text-right text-[12px] text-muted whitespace-nowrap">{{ c.last_order_at.strftime('%d %b %Y') }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="mt-5 flex min-h-[180px] items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center text-[14px] text-muted">
+            No customers yet.
+          </div>
+        {% endif %}
+
+      {% elif active_tab == 'summary' %}
+        <!-- ===== SUMMARY TAB ===== -->
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-[28px] font-black tracking-[-0.025em] text-ink">Summary</h1>
+            <p class="mt-1 text-[13px] text-muted">Filter your sales by period, payment type, or order status.</p>
+          </div>
+          {% if summary_stats.has_filter %}
+            <a href="/owner/dashboard?tab=summary"
+              class="text-[12px] font-bold text-coral hover:underline">
+              Reset filters
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Clean Filter Bar -->
+        <form method="get" action="/owner/dashboard" class="mt-4 flex flex-wrap items-center gap-2">
+          <input type="hidden" name="tab" value="summary" />
+          <input type="hidden" name="range" id="sum-range-input" value="{{ summary_stats.range }}" />
+
+          <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+            {% for val, label in [('today', 'Today'), ('7d', '7 days'), ('30d', '30 days'), ('all', 'All time')] %}
+              <a href="/owner/dashboard?tab=summary&range={{ val }}&pay={{ summary_stats.pay }}&status={{ summary_stats.status }}"
+                class="shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition {% if summary_stats.range == val %}bg-coral text-white{% else %}border border-line bg-white text-ink hover:bg-mist{% endif %}">
+                {{ label }}
+              </a>
+            {% endfor %}
+          </div>
+
+          <select name="pay" onchange="this.form.submit()" aria-label="Filter by payment"
+            class="h-8 rounded-full border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none focus:border-coral cursor-pointer">
+            <option value="all" {% if summary_stats.pay == 'all' %}selected{% endif %}>All payments</option>
+            <option value="paid" {% if summary_stats.pay == 'paid' %}selected{% endif %}>Paid (All)</option>
+            <option value="upi" {% if summary_stats.pay == 'upi' %}selected{% endif %}>Paid · UPI</option>
+            <option value="cash" {% if summary_stats.pay == 'cash' %}selected{% endif %}>Paid · Cash</option>
+            <option value="unpaid" {% if summary_stats.pay == 'unpaid' %}selected{% endif %}>Unpaid only</option>
+          </select>
+
+          <select name="status" onchange="this.form.submit()" aria-label="Filter by status"
+            class="h-8 rounded-full border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none focus:border-coral cursor-pointer">
+            <option value="all" {% if summary_stats.status == 'all' %}selected{% endif %}>All statuses</option>
+            <option value="pending" {% if summary_stats.status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="active" {% if summary_stats.status == 'active' %}selected{% endif %}>Active</option>
+            <option value="delivered" {% if summary_stats.status == 'delivered' %}selected{% endif %}>Delivered</option>
+            <option value="cancelled" {% if summary_stats.status == 'cancelled' %}selected{% endif %}>Cancelled / Rejected</option>
+          </select>
+        </form>
+
+        <!-- Filtered KPI Cards -->
+        <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-5">
+          <div class="rounded-2xl border border-line bg-white p-4">
+            <p class="text-[11.5px] font-medium text-muted">Orders</p>
+            <p class="mt-1 text-[24px] font-black text-ink tabular-nums">{{ summary_stats.orders_count }}</p>
+            <p class="mt-0.5 text-[11px] text-subtle tabular-nums">{{ summary_stats.valid_count }} valid</p>
+          </div>
+          <div class="rounded-2xl border border-line bg-white p-4">
+            <p class="text-[11.5px] font-medium text-muted">Order value</p>
+            <p class="mt-1 text-[24px] font-black text-ink tabular-nums">₹{{ summary_stats.gross }}</p>
+            <p class="mt-0.5 text-[11px] text-subtle">Gross total</p>
+          </div>
+          <div class="rounded-2xl border border-line bg-white p-4">
+            <p class="text-[11.5px] font-medium text-muted">Collected</p>
+            <p class="mt-1 text-[24px] font-black text-basil tabular-nums">₹{{ summary_stats.paid }}</p>
+            <p class="mt-0.5 text-[11px] text-muted tabular-nums">UPI ₹{{ summary_stats.paid_upi }} · Cash ₹{{ summary_stats.paid_cash }}</p>
+          </div>
+          <div class="rounded-2xl border border-line bg-white p-4">
+            <p class="text-[11.5px] font-medium text-muted">Unpaid</p>
+            <p class="mt-1 text-[24px] font-black text-amber-600 tabular-nums">₹{{ summary_stats.unpaid }}</p>
+            <p class="mt-0.5 text-[11px] text-subtle">Yet to collect</p>
+          </div>
+          <div class="rounded-2xl border border-line bg-white p-4 col-span-2 lg:col-span-1">
+            <p class="text-[11.5px] font-medium text-muted">Avg order</p>
+            <p class="mt-1 text-[24px] font-black text-ink tabular-nums">₹{{ summary_stats.avg_order }}</p>
+            <p class="mt-0.5 text-[11px] text-subtle">Per valid order</p>
+          </div>
+        </div>
+
+        <!-- Top Selling Dishes + Period Comparison -->
+        <div class="mt-6 grid gap-5 lg:grid-cols-2">
+          <div class="overflow-x-auto rounded-2xl border border-line bg-white">
+            <div class="border-b border-line px-5 py-3.5">
+              <h2 class="text-[14px] font-extrabold text-ink">Period breakdown</h2>
+            </div>
+            <table class="w-full text-left text-[13px]">
+              <thead>
+                <tr class="border-b border-line bg-mist/60 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+                  <th class="px-5 py-2.5">Period</th>
+                  <th class="px-3 py-2.5 text-center">Orders</th>
+                  <th class="px-3 py-2.5 text-right">Value</th>
+                  <th class="px-5 py-2.5 text-right">Paid</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                <tr>
+                  <td class="px-5 py-3 font-bold text-ink">Today</td>
+                  <td class="px-3 py-3 text-center tabular-nums">{{ sales_breakdown.daily_count }}</td>
+                  <td class="px-3 py-3 text-right font-semibold text-ink tabular-nums">₹{{ sales_breakdown.daily_gross }}</td>
+                  <td class="px-5 py-3 text-right font-bold text-basil tabular-nums">₹{{ sales_breakdown.daily_paid }}</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 font-bold text-ink">Last 7 days</td>
+                  <td class="px-3 py-3 text-center tabular-nums">{{ sales_breakdown.weekly_count }}</td>
+                  <td class="px-3 py-3 text-right font-semibold text-ink tabular-nums">₹{{ sales_breakdown.weekly_gross }}</td>
+                  <td class="px-5 py-3 text-right font-bold text-basil tabular-nums">₹{{ sales_breakdown.weekly_paid }}</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 font-bold text-ink">Last 30 days</td>
+                  <td class="px-3 py-3 text-center tabular-nums">{{ sales_breakdown.monthly_count }}</td>
+                  <td class="px-3 py-3 text-right font-semibold text-ink tabular-nums">₹{{ sales_breakdown.monthly_gross }}</td>
+                  <td class="px-5 py-3 text-right font-bold text-basil tabular-nums">₹{{ sales_breakdown.monthly_paid }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white overflow-hidden">
+            <div class="border-b border-line px-5 py-3.5">
+              <h2 class="text-[14px] font-extrabold text-ink">Top dishes</h2>
+            </div>
+            {% if summary_stats.top_dishes %}
+              <ul class="divide-y divide-line text-[13px]">
+                {% for d in summary_stats.top_dishes %}
+                  <li class="flex items-center justify-between gap-3 px-5 py-3">
+                    <div class="min-w-0">
+                      <span class="font-bold text-ink truncate block">{{ loop.index }}. {{ d.name }}</span>
+                      <span class="text-[11.5px] text-muted tabular-nums">{{ d.qty }} sold</span>
+                    </div>
+                    <span class="font-extrabold text-ink tabular-nums shrink-0">₹{{ d.revenue }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="px-5 py-8 text-center text-[13px] text-muted">No dishes match these filters.</p>
+            {% endif %}
+          </div>
+        </div>
+
+      {% else %}
+        <!-- ===== ORDERS TAB (Default) ===== -->
+        <h1 class="text-[28px] font-black tracking-[-0.025em] text-ink">Orders</h1>
+
+        <!-- Filter Pills -->
+        <div class="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" data-section="new"
+            class="order-pill shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if order_section == 'new' %}bg-coral text-white{% else %}border border-line bg-white text-ink hover:bg-mist{% endif %}">
+            New ({{ pending_orders | length }})
+          </button>
+          <button type="button" data-section="active"
+            class="order-pill shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if order_section == 'active' %}bg-coral text-white{% else %}border border-line bg-white text-ink hover:bg-mist{% endif %}">
+            Active ({{ active_orders | length }})
+          </button>
+          <button type="button" data-section="completed"
+            class="order-pill shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if order_section == 'completed' %}bg-coral text-white{% else %}border border-line bg-white text-ink hover:bg-mist{% endif %}">
+            Completed ({{ completed_orders | length }})
+          </button>
+          <button type="button" data-section="cancelled"
+            class="order-pill shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if order_section == 'cancelled' %}bg-coral text-white{% else %}border border-line bg-white text-ink hover:bg-mist{% endif %}">
+            Cancelled / Rejected ({{ cancelled_orders | length }})
+          </button>
+        </div>
+
+        <!-- Section: New Orders -->
+        <div data-panel="new" class="order-panel mt-5 {% if order_section != 'new' %}hidden{% endif %}">
+          {% if pending_orders %}
+            <div class="space-y-4">
+              {% for o in pending_orders %}
+                <article class="rounded-2xl border border-line bg-white p-5">
+                  <div class="flex flex-wrap items-start justify-between gap-2 border-b border-line/70 pb-3">
+                    <div>
+                      <p class="text-[15px] font-extrabold text-ink">{{ o.order_number }}</p>
+                      <p class="text-[12.5px] text-muted">{{ o.customer_name }} · <a href="tel:{{ o.customer_phone }}" class="font-semibold text-coral hover:underline">{{ o.customer_phone }}</a></p>
+                      <p class="text-[12px] text-subtle">
+                        {{ o.hostel or 'Campus' }}{% if o.room_number %}, Room {{ o.room_number }}{% endif %}{% if o.landmark %} · {{ o.landmark }}{% endif %}
+                      </p>
+                    </div>
+                    <span class="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-700">New</span>
+                  </div>
+                  <ul class="mt-3 space-y-1 text-[13px]">
+                    {% for it in o.items %}
+                      <li class="flex justify-between">
+                        <span><strong class="text-muted tabular-nums">{{ it.qty }}×</strong> {{ it.name }}</span>
+                        <span class="font-medium tabular-nums">₹{{ it.price * it.qty }}</span>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3">
+                    <span class="text-[15px] font-extrabold text-ink tabular-nums">Total: ₹{{ o.total }}</span>
+                    <div class="flex gap-2">
+                      <form method="post" action="/owner/orders/{{ o.id }}/status">
+                        <input type="hidden" name="status" value="Rejected" />
+                        <button type="submit" class="h-9 rounded-xl border border-line bg-white px-4 text-[12px] font-bold text-muted hover:text-coral transition">Reject</button>
+                      </form>
+                      <form method="post" action="/owner/orders/{{ o.id }}/status">
+                        <input type="hidden" name="status" value="Accepted" />
+                        <button type="submit" class="h-9 rounded-xl bg-basil px-4 text-[12px] font-bold text-white hover:brightness-95 transition">Accept order</button>
+                      </form>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="flex min-h-[140px] items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center text-[14px] text-muted">
+              No orders in this section.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Section: Active Orders -->
+        <div data-panel="active" class="order-panel mt-5 {% if order_section != 'active' %}hidden{% endif %}">
+          {% if active_orders %}
+            <div class="space-y-3">
+              {% for o in active_orders %}
+                <article class="rounded-2xl border border-line bg-white p-5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-[15px] font-extrabold text-ink">{{ o.order_number }}</p>
+                        <span class="rounded-full bg-coral-light px-2.5 py-0.5 text-[11px] font-bold text-coral">{{ o.status }}</span>
+                      </div>
+                      <p class="mt-1 text-[12.5px] text-muted">
+                        {{ o.customer_name }} · <a href="tel:{{ o.customer_phone }}" class="font-semibold text-coral hover:underline">{{ o.customer_phone }}</a> · {{ o.hostel or 'Campus' }}{% if o.room_number %}, Room {{ o.room_number }}{% endif %}
+                      </p>
+                    </div>
+                    <span class="text-[17px] font-black text-ink tabular-nums shrink-0">₹{{ o.total }}</span>
+                  </div>
+
+                  <p class="mt-2.5 text-[12.5px] text-ink/85">
+                    {% for it in o.items %}{{ it.qty }}× {{ it.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                  </p>
+
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3">
+                    <div class="flex items-center gap-2">
+                      <button type="button"
+                        data-pay-btn="1"
+                        data-order-id="{{ o.id }}"
+                        data-order-number="{{ o.order_number }}"
+                        data-order-total="{{ o.total }}"
+                        data-paid="{{ '1' if o.payment_status == 'Paid' else '0' }}"
+                        data-method="{{ o.payment_method or '' }}"
+                        data-next-tab="orders"
+                        data-next-section="active"
+                        class="h-8 rounded-full px-3 text-[11.5px] font-bold transition {% if o.payment_status == 'Paid' %}bg-basil-light text-basil hover:brightness-95{% else %}bg-amber-50 text-amber-700 hover:bg-amber-100{% endif %}">
+                        {% if o.payment_status == 'Paid' %}Paid · {{ o.payment_method or 'Direct' }}{% else %}Mark paid{% endif %}
+                      </button>
+                      <a href="/owner/orders/{{ o.id }}/bill" class="inline-flex h-8 items-center rounded-full border border-line px-3 text-[11.5px] font-semibold text-ink hover:bg-mist transition">Bill</a>
+                      {% if wa_bill_urls.get(o.id) %}
+                        <a href="{{ wa_bill_urls.get(o.id) }}" target="_blank" rel="noopener" aria-label="Send bill on WhatsApp" title="Send bill on WhatsApp"
+                          class="flex h-8 w-8 items-center justify-center rounded-full bg-[#25D366] text-white hover:brightness-95 transition">
+                          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.93-5.36 11.93-11.94 0-3.19-1.24-6.19-3.48-8.4ZM12.07 21.8h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.46 4.45-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.85-9.91 9.85Zm5.44-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+                          </svg>
+                        </a>
+                      {% endif %}
+                    </div>
+
+                    <form method="post" action="/owner/orders/{{ o.id }}/status">
+                      {% if o.status == 'Accepted' %}
+                        <input type="hidden" name="status" value="Preparing" />
+                        <button type="submit" class="h-9 rounded-xl bg-ink px-4 text-[12.5px] font-bold text-white hover:bg-black transition">Start preparing →</button>
+                      {% elif o.status == 'Preparing' %}
+                        <input type="hidden" name="status" value="Out for Delivery" />
+                        <button type="submit" class="h-9 rounded-xl bg-ink px-4 text-[12.5px] font-bold text-white hover:bg-black transition">Out for delivery →</button>
+                      {% else %}
+                        <input type="hidden" name="status" value="Delivered" />
+                        <button type="submit" class="h-9 rounded-xl bg-basil px-4 text-[12.5px] font-bold text-white hover:brightness-95 transition">Mark delivered ✓</button>
+                      {% endif %}
+                    </form>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="flex min-h-[140px] items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center text-[14px] text-muted">
+              No orders in this section.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Section: Completed Orders -->
+        <div data-panel="completed" class="order-panel mt-5 {% if order_section != 'completed' %}hidden{% endif %}">
+          {% if completed_orders %}
+            <div class="rounded-2xl border border-line bg-white divide-y divide-line">
+              {% for o in completed_orders %}
+                <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 text-[13px]">
+                  <div>
+                    <p class="font-bold text-ink">{{ o.order_number }} · {{ o.customer_name }}</p>
+                    <p class="text-[12px] text-muted">{{ o.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button"
+                      data-pay-btn="1"
+                      data-order-id="{{ o.id }}"
+                      data-order-number="{{ o.order_number }}"
+                      data-order-total="{{ o.total }}"
+                      data-paid="{{ '1' if o.payment_status == 'Paid' else '0' }}"
+                      data-method="{{ o.payment_method or '' }}"
+                      data-next-tab="orders"
+                      data-next-section="completed"
+                      class="rounded-full px-2.5 py-0.5 text-[11px] font-bold transition {% if o.payment_status == 'Paid' %}bg-basil-light text-basil hover:brightness-95{% else %}bg-amber-50 text-amber-700 hover:bg-amber-100{% endif %}">
+                      {% if o.payment_status == 'Paid' %}Paid · {{ o.payment_method or 'Direct' }}{% else %}Mark paid{% endif %}
+                    </button>
+                    <a href="/owner/orders/{{ o.id }}/bill" class="rounded-full border border-line px-2.5 py-0.5 text-[11px] font-semibold text-ink hover:bg-mist transition">Bill</a>
+                    <span class="text-[14px] font-extrabold text-ink tabular-nums ml-1">₹{{ o.total }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="flex min-h-[140px] items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center text-[14px] text-muted">
+              No orders in this section.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Section: Cancelled / Rejected Orders -->
+        <div data-panel="cancelled" class="order-panel mt-5 {% if order_section != 'cancelled' %}hidden{% endif %}">
+          {% if cancelled_orders %}
+            <div class="rounded-2xl border border-line bg-white divide-y divide-line">
+              {% for o in cancelled_orders %}
+                <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 text-[13px]">
+                  <div>
+                    <p class="font-bold text-ink">{{ o.order_number }} · {{ o.customer_name }}</p>
+                    <p class="text-[12px] text-muted">{{ o.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="rounded-full bg-coral-light px-2.5 py-0.5 text-[11px] font-bold text-coral">{{ o.status }}</span>
+                    <span class="text-[14px] font-extrabold text-ink tabular-nums">₹{{ o.total }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="flex min-h-[140px] items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center text-[14px] text-muted">
+              No orders in this section.
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </main>
+  </div>
+
+  <!-- Simple Payment Modal (keeps order cards calm & uncluttered) -->
+  <div id="pay-modal" class="hidden no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4">
+    <div class="w-full max-w-[360px] rounded-t-3xl sm:rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-[17px] font-bold text-ink">Payment status</h3>
+          <p id="pay-modal-sub" class="mt-0.5 text-[12.5px] text-muted"></p>
+        </div>
+        <button type="button" id="pay-modal-close" aria-label="Close"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-mist text-ink hover:bg-line transition">✕</button>
+      </div>
+
+      <div id="pay-modal-unpaid-actions" class="mt-5 grid grid-cols-2 gap-3">
+        <form id="pay-form-upi" method="post" action="">
+          <input type="hidden" name="method" value="UPI" />
+          <input type="hidden" name="next_tab" class="pay-next-tab" value="orders" />
+          <input type="hidden" name="next_section" class="pay-next-section" value="active" />
+          <button type="submit" class="h-11 w-full rounded-xl bg-basil text-[13px] font-bold text-white hover:brightness-95 transition">
+            Paid via UPI
+          </button>
+        </form>
+        <form id="pay-form-cash" method="post" action="">
+          <input type="hidden" name="method" value="Cash" />
+          <input type="hidden" name="next_tab" class="pay-next-tab" value="orders" />
+          <input type="hidden" name="next_section" class="pay-next-section" value="active" />
+          <button type="submit" class="h-11 w-full rounded-xl bg-ink text-[13px] font-bold text-white hover:bg-black transition">
+            Paid via Cash
+          </button>
+        </form>
+      </div>
+
+      <div id="pay-modal-paid-actions" class="hidden mt-5 space-y-2.5">
+        <p id="pay-modal-paid-note" class="rounded-xl bg-basil-light px-3.5 py-2.5 text-center text-[12.5px] font-semibold text-basil"></p>
+        <form id="pay-form-undo" method="post" action="">
+          <input type="hidden" name="action" value="unpaid" />
+          <input type="hidden" name="next_tab" class="pay-next-tab" value="orders" />
+          <input type="hidden" name="next_section" class="pay-next-section" value="active" />
+          <button type="submit" class="h-10 w-full rounded-xl border border-line text-[12.5px] font-bold text-muted hover:text-coral transition">
+            Mark as unpaid
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script id="owner-poll-config" type="application/json">
+    { "pendingCount": {{ pending_orders | length }} }
+  </script>
+  <script>
+    (function () {
+      const pills = document.querySelectorAll('.order-pill');
+      const panels = document.querySelectorAll('.order-panel');
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const target = pill.dataset.section;
+          pills.forEach((p) => {
+            const on = p.dataset.section === target;
+            p.classList.toggle('bg-coral', on);
+            p.classList.toggle('text-white', on);
+            p.classList.toggle('border', !on);
+            p.classList.toggle('border-line', !on);
+            p.classList.toggle('bg-white', !on);
+            p.classList.toggle('text-ink', !on);
+          });
+          panels.forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.panel !== target);
+          });
+        });
+      });
+
+      // Simple Payment Modal
+      const payModal = document.getElementById('pay-modal');
+      const paySub = document.getElementById('pay-modal-sub');
+      const unpaidActions = document.getElementById('pay-modal-unpaid-actions');
+      const paidActions = document.getElementById('pay-modal-paid-actions');
+      const paidNote = document.getElementById('pay-modal-paid-note');
+      const closePay = () => payModal && payModal.classList.add('hidden');
+      document.getElementById('pay-modal-close').addEventListener('click', closePay);
+      payModal.addEventListener('click', (e) => { if (e.target === payModal) closePay(); });
+
+      document.querySelectorAll('[data-pay-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.orderId;
+          const actionUrl = '/owner/orders/' + id + '/mark-paid';
+          document.getElementById('pay-form-upi').action = actionUrl;
+          document.getElementById('pay-form-cash').action = actionUrl;
+          document.getElementById('pay-form-undo').action = actionUrl;
+          document.querySelectorAll('.pay-next-tab').forEach((el) => { el.value = btn.dataset.nextTab || 'orders'; });
+          document.querySelectorAll('.pay-next-section').forEach((el) => { el.value = btn.dataset.nextSection || 'active'; });
+
+          paySub.textContent = btn.dataset.orderNumber + ' · ₹' + btn.dataset.orderTotal;
+          const isPaid = btn.dataset.paid === '1';
+          unpaidActions.classList.toggle('hidden', isPaid);
+          paidActions.classList.toggle('hidden', !isPaid);
+          if (isPaid) {
+            paidNote.textContent = 'Marked paid via ' + (btn.dataset.method || 'Direct');
+          }
+          payModal.classList.remove('hidden');
+        });
+      });
+
+      // Poll every 15s for newly placed Pending orders
+      let initialPending = 0;
+      try {
+        initialPending = JSON.parse(document.getElementById('owner-poll-config').textContent).pendingCount || 0;
+      } catch (e) {}
+      const banner = document.getElementById('live-order-banner');
+      const bannerText = document.getElementById('live-order-text');
+      const newPill = document.querySelector('.order-pill[data-section="new"]');
+
+      setInterval(async () => {
+        try {
+          const res = await fetch('/owner/pending-count', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data.ok) return;
+          if (newPill) newPill.textContent = 'New (' + data.pending + ')';
+          if (data.pending > initialPending && banner && bannerText) {
+            const diff = data.pending - initialPending;
+            bannerText.textContent = diff === 1
+              ? '1 new order waiting for acceptance!'
+              : diff + ' new orders waiting for acceptance!';
+            banner.classList.remove('hidden');
+          }
+        } catch (e) {}
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>
