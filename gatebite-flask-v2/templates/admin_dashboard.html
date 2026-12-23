@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Admin — gatebite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDECEE' },
+            basil: { DEFAULT: '#267E3E', light: '#EAF6EE' },
+            ink: '#1C1C1C',
+            muted: '#696969',
+            subtle: '#9C9C9C',
+            mist: '#F4F4F5',
+            line: '#E8E8E8',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FAFAFC] text-ink font-sans flex flex-col">
+
+  <!-- Calm Top Bar with Clean 4-Tab Nav -->
+  <header class="sticky top-0 z-30 border-b border-line bg-white">
+    <div class="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="/admin" class="flex items-center gap-2 shrink-0">
+        <span class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-coral text-white shadow-[0_2px_8px_rgba(226,55,68,0.28)]">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+          </svg>
+        </span>
+        <span class="text-[19px] font-black italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+        <span class="rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Admin</span>
+      </a>
+
+      <nav class="no-scrollbar order-3 w-full flex items-center gap-1 overflow-x-auto sm:order-2 sm:w-auto text-[13px]">
+        <a href="/admin?tab=overview"
+          class="shrink-0 rounded-full px-4 py-1.5 transition {% if active_tab == 'overview' %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Home
+        </a>
+        <a href="/admin?tab=colleges"
+          class="shrink-0 rounded-full px-4 py-1.5 transition {% if active_tab in ('colleges', 'shops') %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Colleges &amp; Shops
+        </a>
+        <a href="/admin?tab=orders"
+          class="shrink-0 rounded-full px-4 py-1.5 transition {% if active_tab == 'orders' %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Orders
+        </a>
+        <a href="/admin?tab=users"
+          class="shrink-0 rounded-full px-4 py-1.5 transition {% if active_tab == 'users' %}bg-coral-light font-bold text-coral{% else %}font-medium text-muted hover:bg-mist hover:text-ink{% endif %}">
+          Users
+        </a>
+      </nav>
+
+      <div class="order-2 sm:order-3 flex items-center gap-4 text-[12.5px] shrink-0">
+        <a href="/" class="hidden sm:inline font-medium text-muted hover:text-ink transition">View site ↗</a>
+        <a href="/logout" class="font-semibold text-muted hover:text-coral transition">Log out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6">
+    {% if error %}
+      <div class="mb-4 rounded-xl bg-coral-light px-4 py-3 text-[13px] font-semibold text-coral">{{ error }}</div>
+    {% endif %}
+    {% if success %}
+      <div class="mb-4 rounded-xl bg-basil-light px-4 py-3 text-[13px] font-semibold text-basil">{{ success }}</div>
+    {% endif %}
+
+    {% if active_tab == 'shops' %}
+      <!-- ===== SHOPS INSIDE A COLLEGE (CLEAN DRILL-DOWN) ===== -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <a href="/admin?tab=colleges" class="text-[12px] font-semibold text-muted hover:text-coral transition">← All Colleges</a>
+          <h1 class="mt-1 text-[26px] font-black tracking-[-0.025em] text-ink">
+            {% if college_filter_id %}
+              {% for c in all_colleges %}{% if c.id == college_filter_id %}{{ c.name }}{% endif %}{% endfor %}
+            {% else %}
+              All Shops
+            {% endif %}
+          </h1>
+          <p class="text-[13px] text-muted">{{ shops | length }} shops · Click <strong>Manage</strong> to edit details, view orders, or manage menu.</p>
+        </div>
+        {% if college_filter_id or shop_state_filter != 'all' or q %}
+          <a href="/admin?tab=shops{% if college_filter_id %}&college_id={{ college_filter_id }}{% endif %}" class="text-[12px] font-bold text-coral hover:underline">Clear filters</a>
+        {% endif %}
+      </div>
+
+      <form method="get" action="/admin" class="mt-4 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="tab" value="shops" />
+        <select name="college_id" onchange="this.form.submit()" class="h-9 max-w-[260px] rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+          <option value="">All colleges</option>
+          {% for c in all_colleges %}
+            <option value="{{ c.id }}" {% if college_filter_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.city }})</option>
+          {% endfor %}
+        </select>
+        <select name="state" onchange="this.form.submit()" class="h-9 rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+          <option value="all" {% if shop_state_filter == 'all' %}selected{% endif %}>All states</option>
+          <option value="open" {% if shop_state_filter == 'open' %}selected{% endif %}>Open now</option>
+          <option value="closed" {% if shop_state_filter == 'closed' %}selected{% endif %}>Closed</option>
+          <option value="suspended" {% if shop_state_filter == 'suspended' %}selected{% endif %}>Suspended</option>
+        </select>
+        <input type="text" name="q" value="{{ q }}" placeholder="Search shop name or phone..."
+          class="h-9 w-56 rounded-xl border border-line bg-white px-3 text-[13px] outline-none focus:border-coral" />
+        <button type="submit" class="h-9 rounded-xl bg-ink px-4 text-[12px] font-bold text-white hover:bg-black transition">Filter</button>
+      </form>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for s in shops %}
+          <article class="flex flex-col rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="truncate text-[16px] font-extrabold text-ink">{{ s.name }}</h2>
+                <p class="truncate text-[12px] text-muted">/shop/{{ s.username }}{% if not college_filter_id and s.college %} · {{ s.college.short_name }}{% endif %}</p>
+              </div>
+              {% if not s.active %}
+                <span class="shrink-0 rounded-full bg-coral-light px-2.5 py-0.5 text-[10.5px] font-bold text-coral">Suspended</span>
+              {% elif s.is_open %}
+                <span class="shrink-0 rounded-full bg-basil-light px-2.5 py-0.5 text-[10.5px] font-bold text-basil">Open</span>
+              {% else %}
+                <span class="shrink-0 rounded-full bg-mist px-2.5 py-0.5 text-[10.5px] font-semibold text-muted">Closed</span>
+              {% endif %}
+            </div>
+
+            {% if not s.active and s.suspended_reason %}
+              <p class="mt-2 rounded-lg bg-coral-light px-2.5 py-1.5 text-[11.5px] text-coral">
+                <strong>Reason:</strong> {{ s.suspended_reason }}
+              </p>
+            {% endif %}
+
+            <div class="mt-3 flex items-center gap-4 text-[12.5px] text-muted">
+              <span><strong class="text-ink tabular-nums">{{ shop_order_counts.get(s.id, 0) }}</strong> orders</span>
+              <span><strong class="text-ink tabular-nums">₹{{ shop_gross_map.get(s.id, 0) }}</strong> value</span>
+            </div>
+
+            <div class="mt-4 flex items-center gap-2 border-t border-line/70 pt-3">
+              <a href="/admin/shops/{{ s.id }}"
+                class="flex h-9 flex-1 items-center justify-center rounded-xl bg-ink text-[12px] font-bold text-white hover:bg-black transition">
+                Manage →
+              </a>
+              {% if s.active %}
+                <button type="button"
+                  data-suspend-btn="1"
+                  data-action="/admin/shops/{{ s.id }}/toggle-active"
+                  data-title="Suspend {{ s.name }}"
+                  data-college-id="{{ college_filter_id or '' }}"
+                  data-state="{{ shop_state_filter }}"
+                  data-q="{{ q }}"
+                  class="h-9 rounded-xl border border-coral/35 px-3 text-[12px] font-bold text-coral hover:bg-coral-light transition">
+                  Suspend
+                </button>
+              {% else %}
+                <form method="post" action="/admin/shops/{{ s.id }}/toggle-active">
+                  <input type="hidden" name="college_id" value="{{ college_filter_id or '' }}" />
+                  <input type="hidden" name="state" value="{{ shop_state_filter }}" />
+                  <input type="hidden" name="q" value="{{ q }}" />
+                  <button type="submit" class="h-9 rounded-xl bg-basil px-3 text-[12px] font-bold text-white hover:brightness-95 transition">
+                    Activate
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% else %}
+          <div class="col-span-full rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center text-[13px] text-muted">
+            No shops found for this selection.
+          </div>
+        {% endfor %}
+      </div>
+
+    {% elif active_tab == 'colleges' %}
+      <!-- ===== COLLEGES GRID (START HERE) ===== -->
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="text-[26px] font-black tracking-[-0.025em] text-ink">Colleges &amp; Shops</h1>
+          <p class="mt-0.5 text-[13px] text-muted">Pick a college to see and manage only its shops.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('add-college-panel').classList.toggle('hidden')"
+          class="h-9 rounded-xl bg-coral px-4 text-[12.5px] font-bold text-white hover:bg-coral-dark transition">
+          + Add college
+        </button>
+      </div>
+
+      <!-- Collapsible Add College Form -->
+      <form id="add-college-panel" method="post" action="/admin/colleges" class="hidden mt-4 rounded-2xl border border-line bg-white p-5">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input type="text" name="name" required placeholder="Full college name"
+            class="h-10 rounded-xl border border-line px-3 text-[13px] outline-none focus:border-coral" />
+          <input type="text" name="short_name" required placeholder="Short name (e.g. GLA)"
+            class="h-10 rounded-xl border border-line px-3 text-[13px] outline-none focus:border-coral" />
+          <input type="text" name="city" required placeholder="City"
+            class="h-10 rounded-xl border border-line px-3 text-[13px] outline-none focus:border-coral" />
+          <input type="text" name="address" required placeholder="Address / Road"
+            class="h-10 rounded-xl border border-line px-3 text-[13px] outline-none focus:border-coral" />
+        </div>
+        <button type="submit" class="mt-3 h-9 rounded-xl bg-ink px-5 text-[12.5px] font-bold text-white hover:bg-black transition">
+          Save college
+        </button>
+      </form>
+
+      <form method="get" action="/admin" class="mt-4 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="tab" value="colleges" />
+        <select name="city" onchange="this.form.submit()" class="h-9 rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+          <option value="">All cities</option>
+          {% for city in all_cities %}
+            <option value="{{ city }}" {% if city_filter == city %}selected{% endif %}>{{ city }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="q" value="{{ q }}" placeholder="Search college..."
+          class="h-9 w-56 rounded-xl border border-line bg-white px-3 text-[13px] outline-none focus:border-coral" />
+        <button type="submit" class="h-9 rounded-xl bg-ink px-4 text-[12px] font-bold text-white hover:bg-black transition">Search</button>
+      </form>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for c in colleges %}
+          <article class="flex flex-col rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="truncate text-[15.5px] font-extrabold text-ink">{{ c.name }}</h2>
+                <p class="text-[12px] text-muted">{{ c.short_name }} · {{ c.city }}</p>
+              </div>
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold {% if c.active %}bg-basil-light text-basil{% else %}bg-coral-light text-coral{% endif %}">
+                {{ 'Active' if c.active else 'Hidden' }}
+              </span>
+            </div>
+
+            <div class="mt-3 flex items-center gap-4 text-[12.5px] text-muted">
+              <span><strong class="text-ink tabular-nums">{{ college_shop_counts.get(c.id, 0) }}</strong> shops</span>
+              <span><strong class="text-ink tabular-nums">{{ college_order_counts.get(c.id, 0) }}</strong> orders</span>
+            </div>
+
+            <div class="mt-4 flex items-center gap-2 border-t border-line/70 pt-3">
+              <a href="/admin?tab=shops&college_id={{ c.id }}"
+                class="flex h-9 flex-1 items-center justify-center rounded-xl bg-ink text-[12px] font-bold text-white hover:bg-black transition">
+                Open shops →
+              </a>
+              <form method="post" action="/admin/colleges/{{ c.id }}/toggle-active">
+                <input type="hidden" name="q" value="{{ q }}" />
+                <button type="submit" class="h-9 rounded-xl border border-line px-3 text-[12px] font-semibold text-muted hover:text-ink transition">
+                  {{ 'Hide' if c.active else 'Show' }}
+                </button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+    {% elif active_tab == 'users' %}
+      <!-- ===== USERS TAB ===== -->
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="text-[26px] font-black tracking-[-0.025em] text-ink">Users</h1>
+          <p class="mt-0.5 text-[13px] text-muted">{{ stats.students_count }} students · {{ stats.owners_count }} shop owners</p>
+        </div>
+        <form method="get" action="/admin" class="flex flex-wrap gap-2">
+          <input type="hidden" name="tab" value="users" />
+          <select name="role" onchange="this.form.submit()" class="h-9 rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+            <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All roles</option>
+            <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Students</option>
+            <option value="shopowner" {% if role_filter == 'shopowner' %}selected{% endif %}>Shop owners</option>
+            <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admins</option>
+          </select>
+          <input type="text" name="q" value="{{ q }}" placeholder="Search name or email..."
+            class="h-9 w-52 rounded-xl border border-line bg-white px-3 text-[13px] outline-none focus:border-coral" />
+          <button type="submit" class="h-9 rounded-xl bg-ink px-4 text-[12px] font-bold text-white hover:bg-black transition">Search</button>
+        </form>
+      </div>
+
+      <div class="mt-5 overflow-x-auto rounded-2xl border border-line bg-white">
+        <table class="w-full text-left text-[13px]">
+          <thead>
+            <tr class="border-b border-line bg-mist/60 text-[11px] font-bold uppercase tracking-wider text-muted">
+              <th class="px-4 py-3">User</th>
+              <th class="px-4 py-3">Role</th>
+              <th class="px-4 py-3">College</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {% for u in users %}
+              <tr class="hover:bg-mist/30 transition">
+                <td class="px-4 py-3">
+                  <p class="font-bold text-ink">{{ u.name }}</p>
+                  <p class="text-[11.5px] text-muted">{{ u.identifier }}</p>
+                  {% if not u.active and u.suspended_reason %}
+                    <p class="mt-0.5 text-[11px] font-medium text-coral">Reason: {{ u.suspended_reason }}</p>
+                  {% endif %}
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if u.role == 'admin' %}bg-ink text-white{% elif u.role == 'shopowner' %}bg-coral-light text-coral{% else %}bg-mist text-ink{% endif %}">
+                    {{ u.role }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-muted">{{ u.college.short_name if u.college else '—' }}</td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if u.active %}bg-basil-light text-basil{% else %}bg-coral-light text-coral{% endif %}">
+                    {{ 'Active' if u.active else 'Suspended' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                  {% if u.id != admin.id %}
+                    {% if u.active %}
+                      <button type="button"
+                        data-suspend-btn="1"
+                        data-action="/admin/users/{{ u.id }}/toggle-active"
+                        data-title="Suspend {{ u.name }}"
+                        data-role="{{ role_filter }}"
+                        data-q="{{ q }}"
+                        class="rounded-lg border border-coral/35 px-3 py-1.5 text-[11.5px] font-bold text-coral hover:bg-coral-light transition">
+                        Suspend
+                      </button>
+                    {% else %}
+                      <form method="post" action="/admin/users/{{ u.id }}/toggle-active">
+                        <input type="hidden" name="role" value="{{ role_filter }}" />
+                        <input type="hidden" name="q" value="{{ q }}" />
+                        <button type="submit" class="rounded-lg bg-basil px-3 py-1.5 text-[11.5px] font-bold text-white hover:brightness-95 transition">
+                          Activate
+                        </button>
+                      </form>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-[11px] text-subtle">You</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% elif active_tab == 'orders' %}
+      <!-- ===== ORDERS TAB ===== -->
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="text-[26px] font-black tracking-[-0.025em] text-ink">Orders</h1>
+          <p class="mt-0.5 text-[13px] text-muted">Filter by college, then by shop.</p>
+        </div>
+        {% if college_filter_id or shop_filter_id or status_filter != 'all' or pay_filter != 'all' or q %}
+          <a href="/admin?tab=orders" class="text-[12px] font-bold text-coral hover:underline">Reset filters</a>
+        {% endif %}
+      </div>
+
+      <form method="get" action="/admin" class="mt-4 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="tab" value="orders" />
+        <select name="college_id" onchange="this.form.shop_id.value=''; this.form.submit();"
+          class="h-9 max-w-[230px] rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+          <option value="">All colleges</option>
+          {% for c in all_colleges %}
+            <option value="{{ c.id }}" {% if college_filter_id == c.id %}selected{% endif %}>{{ c.short_name }} — {{ c.city }}</option>
+          {% endfor %}
+        </select>
+        <select name="shop_id" onchange="this.form.submit()"
+          class="h-9 max-w-[230px] rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+          <option value="">All shops</option>
+          {% for s in filter_shop_options %}
+            <option value="{{ s.id }}" {% if shop_filter_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="status" onchange="this.form.submit()" class="h-9 rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+          <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All statuses</option>
+          <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+          <option value="delivered" {% if status_filter == 'delivered' %}selected{% endif %}>Delivered</option>
+          <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled / Rejected</option>
+        </select>
+        <select name="pay" onchange="this.form.submit()" class="h-9 rounded-xl border border-line bg-white px-3 text-[12.5px] font-semibold outline-none focus:border-coral">
+          <option value="all" {% if pay_filter == 'all' %}selected{% endif %}>All payments</option>
+          <option value="paid" {% if pay_filter == 'paid' %}selected{% endif %}>Paid</option>
+          <option value="unpaid" {% if pay_filter == 'unpaid' %}selected{% endif %}>Unpaid</option>
+        </select>
+        <input type="text" name="q" value="{{ q }}" placeholder="Order #, phone..."
+          class="h-9 w-44 rounded-xl border border-line bg-white px-3 text-[13px] outline-none focus:border-coral" />
+        <button type="submit" class="h-9 rounded-xl bg-ink px-4 text-[12px] font-bold text-white hover:bg-black transition">Filter</button>
+      </form>
+
+      <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl bg-mist px-4 py-2.5 text-[12.5px]">
+        <span><strong class="text-ink tabular-nums">{{ filtered_orders_summary.count }}</strong> orders</span>
+        <span>Gross: <strong class="text-ink tabular-nums">₹{{ filtered_orders_summary.gross }}</strong></span>
+        <span>Paid: <strong class="text-basil tabular-nums">₹{{ filtered_orders_summary.paid }}</strong></span>
+        <span>Unpaid: <strong class="text-amber-700 tabular-nums">₹{{ filtered_orders_summary.unpaid }}</strong></span>
+      </div>
+
+      <div class="mt-4 overflow-x-auto rounded-2xl border border-line bg-white">
+        <table class="w-full text-left text-[13px]">
+          <thead>
+            <tr class="border-b border-line bg-mist/60 text-[11px] font-bold uppercase tracking-wider text-muted">
+              <th class="px-4 py-3">Order</th>
+              <th class="px-4 py-3">Shop</th>
+              <th class="px-4 py-3">Customer</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {% for o in orders %}
+              <tr class="hover:bg-mist/30 transition">
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <p class="font-bold text-ink">{{ o.order_number }}</p>
+                  <p class="text-[11px] text-muted">{{ o.created_at.strftime('%d %b, %I:%M %p') }}</p>
+                </td>
+                <td class="px-4 py-3">
+                  <a href="/admin/shops/{{ o.shop_id }}" class="font-semibold text-ink hover:text-coral transition">{{ o.shop.name if o.shop else '—' }}</a>
+                  <p class="text-[11px] text-muted">{{ o.college.short_name if o.college else '—' }}</p>
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-medium text-ink">{{ o.customer_name }}</p>
+                  <a href="tel:{{ o.customer_phone }}" class="text-[11.5px] text-coral hover:underline">{{ o.customer_phone }}</a>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if o.status == 'Pending' %}bg-amber-50 text-amber-700{% elif o.status in ['Rejected', 'Cancelled'] %}bg-coral-light text-coral{% elif o.status == 'Delivered' %}bg-basil-light text-basil{% else %}bg-mist text-ink{% endif %}">
+                    {{ o.status }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-right font-extrabold text-ink tabular-nums whitespace-nowrap">₹{{ o.total }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="px-4 py-10 text-center text-muted">No orders match these filters.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% else %}
+      <!-- ===== HOME (SIMPLE OVERVIEW) ===== -->
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="text-[26px] font-black tracking-[-0.025em] text-ink">Admin Home</h1>
+          <p class="mt-0.5 text-[13px] text-muted">Start from <strong>Colleges &amp; Shops</strong> to manage any shop, its orders, and its status.</p>
+        </div>
+        <a href="/admin?tab=colleges" class="h-9 inline-flex items-center rounded-xl bg-coral px-4 text-[12.5px] font-bold text-white hover:bg-coral-dark transition">
+          Open Colleges &amp; Shops →
+        </a>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <a href="/admin?tab=colleges" class="rounded-2xl border border-line bg-white p-5 hover:border-coral/40 transition">
+          <p class="text-[12px] font-medium text-muted">Colleges</p>
+          <p class="mt-1 text-[28px] font-black text-ink tabular-nums">{{ stats.colleges_active }}</p>
+          <p class="mt-1 text-[11.5px] text-coral font-semibold">Manage →</p>
+        </a>
+        <a href="/admin?tab=shops" class="rounded-2xl border border-line bg-white p-5 hover:border-coral/40 transition">
+          <p class="text-[12px] font-medium text-muted">Shops</p>
+          <p class="mt-1 text-[28px] font-black text-ink tabular-nums">{{ stats.shops_active }}</p>
+          <p class="mt-1 text-[11.5px] text-muted tabular-nums">{{ stats.shops_open }} open now</p>
+        </a>
+        <a href="/admin?tab=users" class="rounded-2xl border border-line bg-white p-5 hover:border-coral/40 transition">
+          <p class="text-[12px] font-medium text-muted">Users</p>
+          <p class="mt-1 text-[28px] font-black text-ink tabular-nums">{{ stats.users_total }}</p>
+          <p class="mt-1 text-[11.5px] text-muted tabular-nums">{{ stats.owners_count }} shop owners</p>
+        </a>
+        <a href="/admin?tab=orders" class="rounded-2xl border border-line bg-white p-5 hover:border-coral/40 transition">
+          <p class="text-[12px] font-medium text-muted">Order value</p>
+          <p class="mt-1 text-[28px] font-black text-ink tabular-nums">₹{{ stats.gross_total }}</p>
+          <p class="mt-1 text-[11.5px] text-basil font-semibold tabular-nums">Paid ₹{{ stats.paid_total }}</p>
+        </a>
+      </div>
+
+      <div class="mt-6 rounded-2xl border border-line bg-white overflow-hidden">
+        <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
+          <h2 class="text-[14px] font-extrabold text-ink">Recent orders</h2>
+          <a href="/admin?tab=orders" class="text-[12px] font-bold text-coral hover:underline">All orders →</a>
+        </div>
+        {% if recent_orders %}
+          <div class="divide-y divide-line">
+            {% for o in recent_orders %}
+              <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-[13px]">
+                <div>
+                  <a href="/admin/shops/{{ o.shop_id }}" class="font-bold text-ink hover:text-coral transition">{{ o.order_number }} · {{ o.shop.name if o.shop else '—' }}</a>
+                  <p class="text-[12px] text-muted">{{ o.customer_name }} · {{ o.college.short_name if o.college else '—' }} · {{ o.created_at.strftime('%d %b, %I:%M %p') }}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-semibold text-ink">{{ o.status }}</span>
+                  <span class="font-extrabold text-ink tabular-nums">₹{{ o.total }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="px-5 py-10 text-center text-[13px] text-muted">No orders yet.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </main>
+
+  <!-- Shared Suspend-With-Reason Modal -->
+  <div id="suspend-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <form id="suspend-form" method="post" action="" class="w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="suspend-title" class="text-[18px] font-bold text-ink">Suspend</h3>
+          <p class="mt-0.5 text-[12.5px] text-muted">This reason will be shown to the user/shop owner with a Contact Admin button.</p>
+        </div>
+        <button type="button" id="suspend-close" class="flex h-8 w-8 items-center justify-center rounded-full bg-mist text-ink hover:bg-line transition">✕</button>
+      </div>
+
+      <input type="hidden" name="college_id" id="sus-college-id" value="" />
+      <input type="hidden" name="state" id="sus-state" value="all" />
+      <input type="hidden" name="role" id="sus-role" value="all" />
+      <input type="hidden" name="q" id="sus-q" value="" />
+
+      <div class="mt-4 flex flex-wrap gap-1.5">
+        {% for preset in ['Fake or duplicate listing', 'Policy violation', 'Customer complaints', 'Payment dispute', 'Temporary review'] %}
+          <button type="button" data-preset="{{ preset }}"
+            class="preset-chip rounded-full border border-line bg-mist px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-coral/50 transition">
+            {{ preset }}
+          </button>
+        {% endfor %}
+      </div>
+
+      <textarea id="suspend-reason" name="reason" rows="3" required
+        placeholder="Enter the reason for suspension..."
+        class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-[13px] text-ink outline-none focus:border-coral"></textarea>
+
+      <div class="mt-4 flex gap-2">
+        <button type="button" id="suspend-cancel" class="h-10 flex-1 rounded-xl border border-line text-[13px] font-bold text-muted hover:text-ink transition">Cancel</button>
+        <button type="submit" class="h-10 flex-1 rounded-xl bg-coral text-[13px] font-bold text-white hover:bg-coral-dark transition">Confirm Suspend</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('suspend-modal');
+      const form = document.getElementById('suspend-form');
+      const titleEl = document.getElementById('suspend-title');
+      const reasonEl = document.getElementById('suspend-reason');
+      const closeModal = () => modal.classList.add('hidden');
+
+      document.getElementById('suspend-close').addEventListener('click', closeModal);
+      document.getElementById('suspend-cancel').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          reasonEl.value = chip.dataset.preset;
+          reasonEl.focus();
+        });
+      });
+
+      document.querySelectorAll('[data-suspend-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          form.action = btn.dataset.action;
+          titleEl.textContent = btn.dataset.title || 'Suspend';
+          document.getElementById('sus-college-id').value = btn.dataset.collegeId || '';
+          document.getElementById('sus-state').value = btn.dataset.state || 'all';
+          document.getElementById('sus-role').value = btn.dataset.role || 'all';
+          document.getElementById('sus-q').value = btn.dataset.q || '';
+          reasonEl.value = '';
+          modal.classList.remove('hidden');
+          reasonEl.focus();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

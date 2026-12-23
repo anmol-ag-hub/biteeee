@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <title>My Cart — gatebite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDF0F1' },
+            basil: { DEFAULT: '#1F7A3E', light: '#EDF7F0' },
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+            subtle: '#98989D',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { background: #F5F5F7; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.065);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px -10px rgba(0,0,0,0.06);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #E83F4C 0%, #DA2E3B 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 14px -4px rgba(226,55,68,0.34);
+      transition: transform 100ms ease-out, filter 120ms ease;
+    }
+    .btn-primary:hover { filter: brightness(1.03); }
+    .btn-primary:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="min-h-screen text-ink font-sans flex flex-col">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="{{ '/shops?college_id=' ~ user.college_id if user else '/' }}" aria-label="Back"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-ink hover:bg-black/[0.03] active:scale-95 transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+        <a href="/" class="inline-flex items-center gap-2 shrink-0">
+          <span class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-coral text-white shadow-[0_2px_8px_rgba(226,55,68,0.28)]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+            </svg>
+          </span>
+          <span class="text-[18px] font-bold italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+        </a>
+        <h1 class="hidden sm:block text-[15px] font-semibold tracking-[-0.02em] text-muted border-l border-black/[0.1] pl-3">Your cart</h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        {% if user %}
+          <a href="/orders" class="text-[12.5px] font-medium text-muted hover:text-ink transition">Orders</a>
+          <a href="/profile" class="text-[12.5px] font-semibold text-ink hover:text-coral transition">
+            {{ user.name.split()[0] }}
+          </a>
+          <a href="/logout" class="hidden sm:inline text-[12.5px] font-medium text-muted hover:text-coral transition">Log out</a>
+        {% else %}
+          <a href="/login" class="text-[12.5px] font-semibold text-coral hover:underline">Log in</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Empty Cart State -->
+    <div id="empty-cart" class="hidden card rounded-[22px] px-6 py-14 text-center">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-coral-light text-coral">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+      </div>
+      <h2 class="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-ink">Your cart is empty</h2>
+      <p class="mt-1 text-[13px] text-muted">Pick your college and add dishes from a nearby food shop.</p>
+      <a href="{{ '/shops?college_id=' ~ user.college_id if user else '/' }}"
+        class="btn-primary mt-5 inline-flex h-10 items-center justify-center rounded-xl px-6 text-[13px] font-semibold text-white">
+        Browse food shops
+      </a>
+    </div>
+
+    <!-- Active Cart Content -->
+    <div id="active-cart" class="hidden grid gap-5 md:grid-cols-3">
+      <!-- Left: Shop + Items -->
+      <section class="space-y-4 md:col-span-2">
+        <div class="card rounded-[20px] p-5">
+          <div class="flex items-start justify-between gap-3 border-b border-black/[0.06] pb-3.5">
+            <div class="min-w-0">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-subtle">Ordering from</p>
+              <h2 id="cart-shop-name" class="mt-0.5 text-[17px] font-semibold tracking-[-0.015em] text-ink truncate"></h2>
+            </div>
+            <a id="cart-shop-link" href="/" class="shrink-0 text-[12px] font-semibold text-coral hover:underline">
+              + Add more
+            </a>
+          </div>
+
+          <div id="cart-items-list" class="divide-y divide-black/[0.06]"></div>
+
+          <div class="mt-3 flex justify-end border-t border-black/[0.06] pt-3">
+            <button type="button" id="clear-cart-btn"
+              class="text-[12px] font-medium text-muted hover:text-coral transition">
+              Clear cart
+            </button>
+          </div>
+        </div>
+
+        {% if user %}
+          <div class="card rounded-[20px] p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-[14px] font-semibold text-ink">Delivery details</h3>
+              <a href="/profile" class="text-[11.5px] font-semibold text-coral hover:underline">Manage addresses</a>
+            </div>
+            <p class="mt-0.5 text-[12px] text-muted">
+              <span class="font-medium text-ink">{{ user.name }}</span> · {{ user.identifier }}
+            </p>
+
+            {% if user.hostel or addresses %}
+              <div class="mt-3 flex flex-wrap gap-2">
+                {% if user.hostel %}
+                  <button type="button"
+                    data-addr-hostel="{{ user.hostel }}"
+                    data-addr-room="{{ user.room_number or '' }}"
+                    data-addr-landmark="{{ user.landmark or '' }}"
+                    class="saved-addr-chip rounded-full border border-coral bg-coral-light px-3 py-1.5 text-[11.5px] font-semibold text-coral transition">
+                    Default{% if user.room_number %} · {{ user.room_number }}{% endif %}
+                  </button>
+                {% endif %}
+                {% for addr in addresses %}
+                  <button type="button"
+                    data-addr-hostel="{{ addr.hostel }}"
+                    data-addr-room="{{ addr.room_number or '' }}"
+                    data-addr-landmark="{{ addr.landmark or '' }}"
+                    class="saved-addr-chip rounded-full border border-black/[0.1] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:border-coral/50 transition">
+                    {{ addr.label }}{% if addr.room_number %} · {{ addr.room_number }}{% endif %}
+                  </button>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="mt-3">
+              <label for="del-phone" class="block text-[11.5px] font-semibold text-ink mb-1">
+                Phone number <span class="text-coral">*</span>
+              </label>
+              <input id="del-phone" type="tel" inputmode="numeric" autocomplete="tel" required
+                maxlength="14"
+                value="{{ user.identifier if user.identifier and user.identifier.isdigit() and user.identifier|length == 10 else '' }}"
+                placeholder="10-digit mobile number"
+                class="h-10 w-full rounded-[10px] border border-black/[0.11] px-3 text-[13px] text-ink placeholder:text-subtle outline-none focus:border-coral focus:ring-2 focus:ring-coral/15" />
+              <p class="mt-1 text-[11px] text-subtle">Required so the shop &amp; delivery person can call you.</p>
+            </div>
+
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <input id="del-hostel" type="text"
+                value="{{ user.hostel or '' }}"
+                placeholder="Hostel / Block / PG"
+                class="h-10 rounded-[10px] border border-black/[0.11] px-3 text-[13px] text-ink placeholder:text-subtle outline-none focus:border-coral focus:ring-2 focus:ring-coral/15" />
+              <input id="del-room" type="text"
+                value="{{ user.room_number or '' }}"
+                placeholder="Room number"
+                class="h-10 rounded-[10px] border border-black/[0.11] px-3 text-[13px] text-ink placeholder:text-subtle outline-none focus:border-coral focus:ring-2 focus:ring-coral/15" />
+            </div>
+            <input id="del-landmark" type="text"
+              value="{{ user.landmark or '' }}"
+              placeholder="Landmark / Gate note (optional)"
+              class="mt-3 h-10 w-full rounded-[10px] border border-black/[0.11] px-3 text-[13px] text-ink placeholder:text-subtle outline-none focus:border-coral focus:ring-2 focus:ring-coral/15" />
+
+            <!-- Appears when student types a different address -->
+            <div id="save-new-addr-box" class="hidden mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-[#F5F5F7] px-3.5 py-2.5">
+              <label class="inline-flex items-center gap-2 text-[12px] font-medium text-ink cursor-pointer">
+                <input id="save-new-addr-check" type="checkbox" class="h-3.5 w-3.5 rounded accent-[#E23744]" />
+                <span>Save this address for future orders</span>
+              </label>
+              <input id="save-new-addr-label" type="text" placeholder="Label (e.g. Library, PG)"
+                class="h-8 flex-1 min-w-[140px] rounded-lg border border-black/[0.11] bg-white px-2.5 text-[12px] text-ink placeholder:text-subtle outline-none focus:border-coral" />
+            </div>
+          </div>
+        {% else %}
+          <div class="card rounded-[20px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-[14px] font-semibold text-ink">Sign in to place your order</h3>
+              <p class="mt-0.5 text-[12px] text-muted">Log in so your order and bill ticket are linked to your account.</p>
+            </div>
+            <a href="/login"
+              class="btn-primary inline-flex h-9 shrink-0 items-center justify-center rounded-xl px-4 text-[12.5px] font-semibold text-white">
+              Log in
+            </a>
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- Right: Bill Summary -->
+      <aside class="card h-fit rounded-[20px] p-5 md:sticky md:top-20">
+        <h3 class="text-[15px] font-semibold tracking-[-0.015em] text-ink">Bill summary</h3>
+
+        <div class="mt-4 space-y-2.5 text-[13px]">
+          <div class="flex justify-between text-muted">
+            <span>Item subtotal</span>
+            <span id="bill-subtotal" class="font-medium text-ink tabular-nums">₹0</span>
+          </div>
+          <div class="flex justify-between text-muted">
+            <span>Delivery fee</span>
+            <span id="bill-delivery" class="font-medium text-ink tabular-nums">₹0</span>
+          </div>
+          <div class="flex justify-between border-t border-black/[0.08] pt-3 text-[15px] font-semibold text-ink">
+            <span>To pay</span>
+            <span id="bill-total" class="tabular-nums">₹0</span>
+          </div>
+        </div>
+
+        <p class="mt-3 rounded-xl bg-[#F5F5F7] px-3 py-2 text-[11.5px] leading-snug text-muted">
+          Pay the shop directly via <strong class="font-semibold text-ink">UPI or Cash</strong> upon delivery.
+        </p>
+
+        <div id="order-msg" class="hidden mt-3 rounded-xl bg-basil-light px-3 py-2 text-[12px] font-medium text-basil"></div>
+
+        {% if user %}
+          <button type="button" id="place-order-btn"
+            class="btn-primary mt-4 h-11 w-full rounded-[11px] text-[13.5px] font-semibold text-white">
+            Place order
+          </button>
+        {% else %}
+          <a href="/login"
+            class="btn-primary mt-4 flex h-11 w-full items-center justify-center rounded-[11px] text-[13.5px] font-semibold text-white">
+            Log in to place order
+          </a>
+        {% endif %}
+      </aside>
+    </div>
+    <!-- Order Placed Confirmation -->
+    <div id="order-placed" class="hidden card rounded-[22px] px-6 py-12 text-center max-w-lg mx-auto">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <h2 class="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-ink">Waiting for shop to accept</h2>
+      <p class="mt-1.5 text-[13px] text-muted">
+        Order <strong id="placed-number" class="text-ink"></strong> has been sent to
+        <strong id="placed-shop" class="text-ink"></strong>.
+      </p>
+      <p class="mt-2 text-[14px] font-semibold text-ink tabular-nums">
+        Total bill: ₹<span id="placed-total">0</span> <span class="text-xs font-normal text-muted">(pay directly via UPI or Cash)</span>
+      </p>
+      <p class="mt-3 rounded-xl bg-[#EDF7F0] px-4 py-2.5 text-[12.5px] font-medium text-[#1F7A3E]">
+        Your bill will be sent on WhatsApp after the shop accepts your order.
+      </p>
+      <a href="/orders"
+        class="btn-primary mt-6 inline-flex h-10 items-center justify-center rounded-xl px-6 text-[13px] font-semibold text-white">
+        View order history →
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'gatebite_cart';
+
+      function loadCart() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (parsed && typeof parsed === 'object' && parsed.items) return parsed;
+        } catch (e) {}
+        return { shopId: null, shopName: '', deliveryFee: 0, items: {} };
+      }
+
+      let cartState = loadCart();
+
+      function saveCart() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cartState)); } catch (e) {}
+      }
+
+      function render() {
+        const entries = Object.values(cartState.items || {});
+        const emptyEl = document.getElementById('empty-cart');
+        const activeEl = document.getElementById('active-cart');
+
+        if (entries.length === 0 || !cartState.shopId) {
+          emptyEl.classList.remove('hidden');
+          activeEl.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        activeEl.classList.remove('hidden');
+
+        document.getElementById('cart-shop-name').textContent = cartState.shopName || 'Food Shop';
+        document.getElementById('cart-shop-link').href = '/shop/' + (cartState.shopUsername || cartState.shopId);
+
+        const list = document.getElementById('cart-items-list');
+        list.innerHTML = '';
+        let subtotal = 0;
+
+        entries.forEach((item) => {
+          const lineTotal = item.price * item.qty;
+          subtotal += lineTotal;
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 py-3.5';
+          row.innerHTML =
+            '<div class="min-w-0 flex-1">' +
+              '<p class="truncate text-[14px] font-semibold text-ink">' + item.name + '</p>' +
+              '<p class="mt-0.5 text-[12px] text-muted tabular-nums">₹' + item.price + ' each</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-3 shrink-0">' +
+              '<div class="flex h-8 items-center gap-2 rounded-lg border border-black/[0.1] bg-white px-2 text-xs font-bold text-coral">' +
+                '<button type="button" data-dec="1" aria-label="Decrease">−</button>' +
+                '<span class="min-w-[14px] text-center tabular-nums">' + item.qty + '</span>' +
+                '<button type="button" data-inc="1" aria-label="Increase">+</button>' +
+              '</div>' +
+              '<span class="w-14 text-right text-[13.5px] font-semibold text-ink tabular-nums">₹' + lineTotal + '</span>' +
+            '</div>';
+
+          row.querySelector('[data-dec]').addEventListener('click', () => {
+            const next = item.qty - 1;
+            if (next <= 0) delete cartState.items[item.id];
+            else cartState.items[item.id].qty = next;
+            if (Object.keys(cartState.items).length === 0) {
+              cartState = { shopId: null, shopName: '', deliveryFee: 0, items: {} };
+            }
+            saveCart();
+            render();
+          });
+          row.querySelector('[data-inc]').addEventListener('click', () => {
+            cartState.items[item.id].qty += 1;
+            saveCart();
+            render();
+          });
+          list.appendChild(row);
+        });
+
+        const fee = Number(cartState.deliveryFee || 0);
+        document.getElementById('bill-subtotal').textContent = '₹' + subtotal;
+        const feeEl = document.getElementById('bill-delivery');
+        feeEl.textContent = fee === 0 ? 'Free' : '₹' + fee;
+        feeEl.classList.toggle('text-basil', fee === 0);
+        feeEl.classList.toggle('text-ink', fee !== 0);
+        document.getElementById('bill-total').textContent = '₹' + (subtotal + fee);
+      }
+
+      document.getElementById('clear-cart-btn').addEventListener('click', () => {
+        cartState = { shopId: null, shopName: '', deliveryFee: 0, items: {} };
+        saveCart();
+        render();
+      });
+
+      const placeBtn = document.getElementById('place-order-btn');
+      if (placeBtn) {
+        placeBtn.addEventListener('click', async () => {
+          const msg = document.getElementById('order-msg');
+          msg.classList.add('hidden');
+          const entries = Object.values(cartState.items || {});
+          if (!cartState.shopId || entries.length === 0) return;
+
+          const phoneEl = document.getElementById('del-phone');
+          let phoneDigits = (phoneEl ? phoneEl.value : '').replace(/\D/g, '');
+          if (phoneDigits.length === 12 && phoneDigits.startsWith('91')) phoneDigits = phoneDigits.slice(2);
+          if (phoneDigits.length === 11 && phoneDigits.startsWith('0')) phoneDigits = phoneDigits.slice(1);
+          if (phoneDigits.length !== 10) {
+            msg.textContent = 'Please enter a valid 10-digit phone number for delivery.';
+            msg.classList.remove('hidden', 'bg-basil-light', 'text-basil');
+            msg.classList.add('bg-coral-light', 'text-coral');
+            if (phoneEl) {
+              phoneEl.classList.add('border-coral');
+              phoneEl.focus();
+            }
+            return;
+          }
+          if (phoneEl) phoneEl.classList.remove('border-coral');
+
+          placeBtn.disabled = true;
+          placeBtn.textContent = 'Placing order...';
+
+          try {
+            const res = await fetch('/orders', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                shop_id: cartState.shopId,
+                items: entries.map((it) => ({ id: it.id, qty: it.qty })),
+                phone: phoneDigits,
+                hostel: (document.getElementById('del-hostel') || {}).value || '',
+                room_number: (document.getElementById('del-room') || {}).value || '',
+                landmark: (document.getElementById('del-landmark') || {}).value || '',
+                save_address: Boolean((document.getElementById('save-new-addr-check') || {}).checked),
+                address_label: (document.getElementById('save-new-addr-label') || {}).value || '',
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              msg.textContent = data.error || 'Could not place order. Please try again.';
+              msg.classList.remove('hidden', 'bg-basil-light', 'text-basil');
+              msg.classList.add('bg-coral-light', 'text-coral');
+              placeBtn.disabled = false;
+              placeBtn.textContent = 'Place order';
+              return;
+            }
+
+            // Clear global cart and show Waiting for shop to accept screen
+            cartState = { shopId: null, shopName: '', deliveryFee: 0, items: {} };
+            saveCart();
+
+            document.getElementById('active-cart').classList.add('hidden');
+            document.getElementById('placed-number').textContent = data.order_number;
+            document.getElementById('placed-shop').textContent = data.shop_name;
+            document.getElementById('placed-total').textContent = data.total;
+            document.getElementById('order-placed').classList.remove('hidden');
+          } catch (e) {
+            msg.textContent = 'Network error. Please try again.';
+            msg.classList.remove('hidden', 'bg-basil-light', 'text-basil');
+            msg.classList.add('bg-coral-light', 'text-coral');
+            placeBtn.disabled = false;
+            placeBtn.textContent = 'Place order';
+          }
+        });
+      }
+
+      const hostelEl = document.getElementById('del-hostel');
+      const roomEl = document.getElementById('del-room');
+      const landmarkEl = document.getElementById('del-landmark');
+      const saveBox = document.getElementById('save-new-addr-box');
+      const saveCheck = document.getElementById('save-new-addr-check');
+      const initAddr = hostelEl
+        ? {
+            hostel: hostelEl.value.trim(),
+            room: roomEl.value.trim(),
+            landmark: landmarkEl.value.trim(),
+          }
+        : null;
+
+      function checkAddressChanged() {
+        if (!hostelEl || !saveBox) return;
+        const h = hostelEl.value.trim();
+        const r = roomEl.value.trim();
+        const l = landmarkEl.value.trim();
+        const matchesSaved = Array.from(document.querySelectorAll('.saved-addr-chip')).some(
+          (c) =>
+            (c.dataset.addrHostel || '').trim() === h &&
+            (c.dataset.addrRoom || '').trim() === r &&
+            (c.dataset.addrLandmark || '').trim() === l
+        );
+        const changed = h.length > 0 && !matchesSaved && (
+          !initAddr || h !== initAddr.hostel || r !== initAddr.room || l !== initAddr.landmark
+        );
+        saveBox.classList.toggle('hidden', !changed);
+        if (!changed && saveCheck) saveCheck.checked = false;
+      }
+
+      if (hostelEl) {
+        [hostelEl, roomEl, landmarkEl].forEach((el) => {
+          el.addEventListener('input', checkAddressChanged);
+        });
+      }
+
+      document.querySelectorAll('.saved-addr-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (hostelEl) hostelEl.value = chip.dataset.addrHostel || '';
+          if (roomEl) roomEl.value = chip.dataset.addrRoom || '';
+          if (landmarkEl) landmarkEl.value = chip.dataset.addrLandmark || '';
+          document.querySelectorAll('.saved-addr-chip').forEach((c) => {
+            c.classList.remove('border-coral', 'bg-coral-light', 'text-coral');
+            c.classList.add('border-black/[0.1]', 'bg-white', 'text-ink');
+          });
+          chip.classList.add('border-coral', 'bg-coral-light', 'text-coral');
+          chip.classList.remove('border-black/[0.1]', 'bg-white', 'text-ink');
+          checkAddressChanged();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

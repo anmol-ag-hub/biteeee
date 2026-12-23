@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <title>Account Suspended — gatebite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDF0F1' },
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#F5F5F7] text-ink font-sans flex flex-col">
+  <header class="w-full px-5 py-4">
+    <div class="mx-auto flex max-w-4xl items-center justify-between">
+      <a href="/" class="inline-flex items-center gap-2">
+        <span class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-coral text-white shadow-sm">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+          </svg>
+        </span>
+        <span class="text-[18px] font-bold italic tracking-[-0.04em] text-coral leading-none">gatebite</span>
+      </a>
+      <a href="/login" class="text-[12.5px] font-semibold text-muted hover:text-ink transition">Back to login</a>
+    </div>
+  </header>
+
+  <main class="flex flex-1 items-center justify-center px-4 py-8">
+    <div class="w-full max-w-[440px] rounded-[24px] border border-black/[0.06] bg-white p-7 text-center shadow-[0_12px_32px_-12px_rgba(0,0,0,0.08)]">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-coral-light text-coral">
+        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+
+      <h1 class="mt-4 text-[22px] font-bold tracking-[-0.025em] text-ink">
+        {{ 'Shop Suspended' if kind == 'shop' else 'Account Suspended' }}
+      </h1>
+      {% if target_name %}
+        <p class="mt-1 text-[13px] text-muted">{{ target_name }}</p>
+      {% endif %}
+
+      <div class="mt-5 rounded-2xl border border-coral/20 bg-coral-light px-4 py-3.5 text-left">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-coral">Reason</p>
+        <p class="mt-1 text-[13.5px] font-medium text-ink leading-relaxed">{{ reason }}</p>
+      </div>
+
+      <p class="mt-4 text-[13px] text-muted leading-relaxed">
+        If you think this is a mistake or want to reactivate your {{ 'shop' if kind == 'shop' else 'account' }}, please contact the gatebite admin.
+      </p>
+
+      <div class="mt-5 flex flex-col gap-2.5">
+        <a href="{{ 'mailto:' ~ contact ~ '?subject=Account%20Suspension%20Review' if '@' in contact else 'tel:' ~ contact }}"
+          class="flex h-11 w-full items-center justify-center rounded-xl bg-coral text-[13.5px] font-semibold text-white hover:bg-coral-dark transition">
+          Contact Admin ({{ contact }})
+        </a>
+        <a href="/" class="flex h-10 w-full items-center justify-center rounded-xl border border-black/[0.1] text-[13px] font-semibold text-ink hover:bg-black/[0.03] transition">
+          Go to Home
+        </a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>{{ shop.name }} — gatebite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { DEFAULT: '#E23744', dark: '#C82A36', light: '#FDECEE' },
+            basil: { DEFAULT: '#1F7A3E', light: '#EAF6EE' },
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+            subtle: '#98989D',
+            mist: '#F5F5F7',
+            line: '#E8E8ED',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Remove ugly browser number spinner arrows */
+    input[type="number"].qty-input::-webkit-inner-spin-button,
+    input[type="number"].qty-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"].qty-input { -moz-appearance: textfield; }
+
+    /* List View — compact & calm */
+    #menu-list[data-view="list"] {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    #menu-list[data-view="list"] .dish-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.625rem 0.75rem;
+    }
+    #menu-list[data-view="list"] .dish-img-btn {
+      width: 72px;
+      height: 62px;
+    }
+    #menu-list[data-view="list"] .dish-price-col {
+      border-top: none;
+      padding-top: 0;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.35rem;
+    }
+    @media (min-width: 640px) {
+      #menu-list[data-view="list"] .dish-img-btn {
+        width: 88px;
+        height: 70px;
+      }
+      #menu-list[data-view="list"] .dish-price-col {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+      }
+    }
+
+    /* Grid View — clean dense 2 -> 3 -> 4 -> 5 cols */
+    #menu-list[data-view="grid"] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+    @media (min-width: 640px) {
+      #menu-list[data-view="grid"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    }
+    @media (min-width: 768px) {
+      #menu-list[data-view="grid"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      #menu-list[data-view="grid"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    #menu-list[data-view="grid"] .dish-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.5rem;
+    }
+    #menu-list[data-view="grid"] .dish-img-btn {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+    #menu-list[data-view="grid"] .dish-text {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    #menu-list[data-view="grid"] .dish-price-col {
+      margin-top: auto;
+      border-top: 1px solid rgba(232, 232, 237, 0.7);
+      padding-top: 0.45rem;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 640px) {
+      input:not(.qty-input), select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFC] text-ink font-sans min-h-screen flex flex-col overflow-x-hidden pb-32">
+
+  <!-- Merged Full-Bleed Header + Shop Hero Banner -->
+  <section class="relative overflow-hidden bg-[#1D130E] text-white">
+    {% if shop.image_url %}
+      <img src="{{ shop.image_url }}" alt="{{ shop.name }}"
+        class="absolute inset-0 h-full w-full object-cover object-center {% if not shop.is_open %}grayscale-[55%]{% endif %}" />
+    {% endif %}
+    <div class="absolute inset-0 bg-gradient-to-r from-[#100A07]/95 via-[#100A07]/84 to-[#100A07]/55"></div>
+    <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/60 to-transparent"></div>
+
+    <!-- Top Transparent Navbar merged right inside the hero -->
+    <header class="relative z-20 mx-auto max-w-[1060px] px-3.5 py-2.5 sm:px-6 sm:py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
+        <!-- Left: Back + Logo + Translucent College Pill -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="/shops?college_id={{ college.id }}" aria-label="Back to shops"
+            class="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/30 text-white backdrop-blur-md hover:bg-black/45 active:scale-95 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </a>
+          <a href="/" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-coral text-white shadow-sm">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>
+              </svg>
+            </span>
+            <span class="text-[18px] sm:text-[19px] font-black italic tracking-[-0.04em] text-white leading-none">gate<span class="text-coral">bite</span></span>
+          </a>
+
+          <a href="/shops?college_id={{ college.id }}"
+            class="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3 py-1 text-[11.5px] font-medium text-white/95 backdrop-blur-md hover:bg-black/40 transition max-w-[215px]">
+            <svg class="h-3 w-3 text-coral shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span class="truncate">{{ college.name }}</span>
+          </a>
+        </div>
+
+        <!-- Center: Frosted Search Bar -->
+        <div class="order-3 w-full md:order-2 md:flex-1 md:max-w-sm">
+          <div class="flex h-9 w-full items-center rounded-full border border-white/25 bg-white/90 px-3.5 text-ink shadow-sm backdrop-blur-md focus-within:bg-white transition">
+            <svg class="h-3.5 w-3.5 text-muted shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="dish-search" type="text" autocomplete="off"
+              placeholder="Search for dishes..."
+              aria-label="Search for dishes"
+              class="min-w-0 w-full bg-transparent text-[12.5px] text-ink placeholder:text-muted outline-none" />
+            <button id="dish-search-clear" type="button" aria-label="Clear search" class="hidden ml-2 text-muted hover:text-ink">✕</button>
+          </div>
+        </div>
+
+        <!-- Right: Cart + Auth Pills -->
+        <div class="order-2 md:order-3 flex items-center gap-2 text-[12px] shrink-0">
+          <button type="button" id="header-cart-btn" aria-label="Open cart"
+            class="relative flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-md hover:bg-black/45 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            <span id="header-cart-count" class="hidden absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-coral px-1 text-[9.5px] font-black leading-none text-white">0</span>
+          </button>
+
+          {% if current_user and current_user.role == 'admin' %}
+            <a href="/admin" class="rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-black transition">Admin</a>
+          {% elif current_user and current_user.role == 'shopowner' %}
+            <a href="/owner/dashboard" class="rounded-full bg-coral px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-coral-dark transition">Dashboard</a>
+          {% elif current_user %}
+            <a href="/profile" class="hidden sm:inline font-semibold text-white/95 hover:text-white transition">{{ current_user.name.split()[0] }}</a>
+            <a href="/logout" class="rounded-full border border-white/25 bg-black/25 px-3 py-1 font-medium text-white backdrop-blur-md hover:bg-black/40 transition">Log out</a>
+          {% else %}
+            <a href="/login" class="rounded-full border border-white/25 bg-black/25 px-2.5 sm:px-3 py-1 font-semibold text-white backdrop-blur-md hover:bg-black/40 transition whitespace-nowrap">Log in</a>
+            <a href="/signup" class="rounded-full bg-coral px-3 sm:px-3.5 py-1 font-semibold text-white hover:bg-coral-dark transition whitespace-nowrap">Sign up</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Shop Details Row -->
+    <div class="relative z-10 mx-auto flex max-w-[1060px] flex-col gap-3.5 px-3.5 pb-8 pt-2 sm:flex-row sm:items-end sm:justify-between sm:gap-5 sm:px-6 sm:pb-12 sm:pt-4">
+      <div class="flex w-full min-w-0 items-start gap-3.5 sm:w-auto sm:flex-1 sm:items-center sm:gap-5">
+        <!-- Shop Logo Tile -->
+        <div class="h-14 w-14 sm:h-[74px] sm:w-[74px] shrink-0 overflow-hidden rounded-2xl bg-white p-1 shadow-lg flex items-center justify-center">
+          {% if shop.image_url %}
+            <img src="{{ shop.image_url }}" alt="{{ shop.name }}" class="h-full w-full rounded-xl object-cover" />
+          {% else %}
+            <span class="text-base font-black text-coral">{{ shop.name[:2] | upper }}</span>
+          {% endif %}
+        </div>
+
+        <!-- Subtle Vertical Divider -->
+        <span class="hidden sm:block h-14 w-px bg-white/25 shrink-0"></span>
+
+        <div class="min-w-0 flex-1 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[18px] sm:text-[26px] font-bold tracking-[-0.025em] text-white leading-tight truncate">
+              {{ shop.name }}
+            </h1>
+            {% if shop.is_open %}
+              <svg class="h-4 w-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="Open now">
+                <path d="M12 2 14.9 4.2l3.6-.2 1.2 3.4 3.1 1.8-1 3.5 1 3.5-3.1 1.8-1.2 3.4-3.6-.2L12 22l-2.9-2.2-3.6.2-1.2-3.4L1.2 14.8l1-3.5-1-3.5L4.3 6l1.2-3.4 3.6.2L12 2Zm-1.1 13.7 5.2-5.2-1.4-1.4-3.8 3.8-1.7-1.7-1.4 1.4 3.1 3.1Z"/>
+              </svg>
+            {% endif %}
+          </div>
+
+          <p class="mt-0.5 text-[11.5px] sm:text-[12px] text-white/90 truncate">
+            {{ shop.cuisines }} · {{ shop.address }}
+          </p>
+
+          <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] sm:text-[11.5px] font-medium text-white">
+            <span class="inline-flex items-center gap-1 shrink-0"><span class="text-amber-400">★</span><span class="font-bold tabular-nums">{{ "%.1f"|format(shop.rating) }}</span></span>
+            <span class="text-white/35">|</span>
+            <span class="tabular-nums shrink-0">{{ shop.prep_time }}</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-2.5 py-0.5 text-[10.5px] font-semibold backdrop-blur-sm shrink-0">
+              <span class="h-1.5 w-1.5 rounded-full {% if shop.is_open %}bg-emerald-400{% else %}bg-rose-400{% endif %}"></span>
+              {% if shop.is_open %}Open now{% else %}Closed{% endif %}
+            </span>
+            <span class="rounded-full bg-coral px-2.5 py-0.5 text-[10.5px] font-bold text-white shadow-sm shrink-0">
+              {% if shop.delivery_fee == 0 %}Free Delivery{% else %}₹{{ shop.delivery_fee }} Delivery{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Corner Actions: WhatsApp + Menu + Shop info (full-width clean pair on mobile) -->
+      <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:self-end">
+        {% if shop.whatsapp %}
+          <a href="https://wa.me/91{{ shop.whatsapp }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm hover:brightness-95 active:scale-95 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.93-5.36 11.93-11.94 0-3.19-1.24-6.19-3.48-8.4ZM12.07 21.8h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.46 4.45-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.85-9.91 9.85Zm5.44-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+            </svg>
+          </a>
+        {% endif %}
+        <button type="button" id="open-menu-photo-btn"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-full border border-white/30 bg-black/45 px-3 py-1.5 text-[11.5px] font-semibold text-white backdrop-blur-md hover:bg-black/65 transition">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <button type="button" id="open-shop-info-btn"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-full border border-white/30 bg-black/45 px-3 py-1.5 text-[11.5px] font-semibold text-white backdrop-blur-md hover:bg-black/65 transition">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+          </svg>
+          <span>Shop info</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Smooth Organic Wave Cutout into Main Content -->
+    <svg class="pointer-events-none relative z-10 -mb-px block h-5 w-full sm:h-7" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#FAFAFC" d="M0,26 C220,2 420,44 720,28 C1020,12 1220,42 1440,20 L1440,48 L0,48 Z"></path>
+    </svg>
+  </section>
+
+  <main class="mx-auto w-full max-w-[1060px] flex-1 px-3.5 pt-2 sm:px-6 sm:pt-3">
+
+    <!-- Single Compact Filter Bar -->
+    <div class="mt-2.5 flex flex-col gap-2.5 border-b border-line/70 pb-3 sm:mt-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div id="category-tabs" class="no-scrollbar flex w-full min-w-0 items-center gap-2 overflow-x-auto scroll-smooth sm:flex-1">
+        <button type="button" data-cat="all"
+          class="cat-tab inline-flex shrink-0 items-center gap-1.5 rounded-full bg-coral px-3.5 py-1.5 text-[12px] font-bold text-white shadow-sm transition whitespace-nowrap">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>All ({{ menu_items | length }})</span>
+        </button>
+        {% for cat in category_counts %}
+          {% set cl = cat.name | lower %}
+          <button type="button" data-cat="{{ cat.name }}"
+            class="cat-tab inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[12px] font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-coral/40 transition whitespace-nowrap">
+            <span class="text-[13px] leading-none" aria-hidden="true">
+              {%- if 'pizza' in cl %}🍕
+              {%- elif 'burger' in cl %}🍔
+              {%- elif 'roll' in cl or 'wrap' in cl %}🌯
+              {%- elif 'momo' in cl or 'dumpling' in cl %}🥟
+              {%- elif 'maggi' in cl or 'noodle' in cl or 'pasta' in cl %}🍜
+              {%- elif 'chai' in cl or 'tea' in cl or 'coffee' in cl %}☕
+              {%- elif 'drink' in cl or 'shake' in cl or 'juice' in cl or 'beverage' in cl %}🥤
+              {%- elif 'cake' in cl or 'dessert' in cl or 'pastry' in cl or 'sweet' in cl %}🍰
+              {%- elif 'biryani' in cl or 'rice' in cl %}🍛
+              {%- elif 'dosa' in cl or 'idli' in cl or 'south' in cl %}🥞
+              {%- elif 'combo' in cl or 'thali' in cl %}🍱
+              {%- elif 'special' in cl %}⭐
+              {%- else %}🍽️{% endif -%}
+            </span>
+            <span>{{ cat.name }}</span>
+          </button>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="veg-toggle" aria-pressed="false"
+          class="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[11.5px] font-semibold text-ink hover:border-basil/60 transition whitespace-nowrap">
+          <span class="flex h-3 w-3 items-center justify-center rounded-sm border border-basil">
+            <span class="h-1.5 w-1.5 rounded-full bg-basil"></span>
+          </span>
+          <span class="hidden sm:inline">Veg</span>
+        </button>
+
+        <select id="sort-select" aria-label="Sort dishes"
+          class="h-8 rounded-full border border-line bg-white px-2.5 text-[11.5px] font-semibold text-ink outline-none focus:border-coral/50 cursor-pointer">
+          <option value="default">Sort</option>
+          <option value="price_asc">Low → High</option>
+          <option value="price_desc">High → Low</option>
+          <option value="name_asc">A → Z</option>
+        </select>
+
+        <!-- List / Grid Toggle -->
+        <div class="inline-flex h-8 items-center rounded-full border border-line bg-white p-0.5" role="group" aria-label="View mode">
+          <button type="button" id="btn-view-list" title="List view" aria-label="List view"
+            class="flex h-7 w-7 items-center justify-center rounded-full bg-coral-light text-coral transition">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-view-grid" title="Grid view" aria-label="Grid view"
+            class="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:text-ink transition">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Width Compact Menu Area -->
+    <section id="menu-list" data-view="list" class="mt-3.5">
+      {% for item in menu_items %}
+        <article class="dish-row rounded-xl border border-line/85 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.025)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition"
+          data-index="{{ loop.index0 }}"
+          data-id="{{ item.id }}"
+          data-name="{{ item.name }}"
+          data-price="{{ item.price }}"
+          data-description="{{ item.description or '' }}"
+          data-image="{{ item.image_url or '' }}"
+          data-tag="{{ item.tag or '' }}"
+          data-veg="{{ '1' if item.is_veg else '0' }}"
+          data-category="{{ item.category or 'Menu' }}">
+          <!-- Dish Image -->
+          <button type="button" class="dish-open-btn dish-img-btn relative shrink-0 overflow-hidden rounded-lg bg-mist cursor-pointer"
+            aria-label="Preview {{ item.name }}">
+            {% if item.image_url %}
+              <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" class="h-full w-full object-cover" />
+            {% else %}
+              <div class="flex h-full w-full items-center justify-center text-xs font-black text-muted">
+                {{ item.name[:2] | upper }}
+              </div>
+            {% endif %}
+          </button>
+
+          <!-- Dish Text -->
+          <div class="dish-text min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-sm border {% if item.is_veg %}border-basil{% else %}border-coral{% endif %}">
+                <span class="h-1.5 w-1.5 rounded-full {% if item.is_veg %}bg-basil{% else %}bg-coral{% endif %}"></span>
+              </span>
+              <button type="button" class="dish-open-btn text-left min-w-0">
+                <h3 class="truncate text-[13.5px] sm:text-[14px] font-bold tracking-[-0.01em] text-ink leading-snug hover:text-coral transition">
+                  {{ item.name }}
+                </h3>
+              </button>
+              {% if item.tag %}
+                <span class="hidden sm:inline shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-700">
+                  {{ item.tag }}
+                </span>
+              {% endif %}
+            </div>
+            {% if item.description %}
+              <p class="mt-0.5 truncate text-[11.5px] text-muted">
+                {{ item.description }}
+              </p>
+            {% endif %}
+          </div>
+
+          <!-- Price + Compact Add / Editable Qty Control -->
+          <div class="dish-price-col flex items-center shrink-0">
+            <span class="text-[13.5px] sm:text-[14px] font-bold text-ink tabular-nums">₹{{ item.price }}</span>
+            <div class="cart-control w-[82px] sm:w-[90px]" data-id="{{ item.id }}"></div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+
+    <!-- Empty State -->
+    <div id="menu-empty" class="hidden mt-5 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+      <p class="text-[14px] font-bold text-ink">No matching dishes found.</p>
+      <p class="mt-1 text-[12.5px] text-muted">Try clearing your search, category, or Pure Veg filter.</p>
+      <button type="button" id="reset-filters-btn"
+        class="mt-4 rounded-full bg-coral px-5 py-2 text-xs font-bold text-white hover:bg-coral-dark transition">
+        Show all dishes
+      </button>
+    </div>
+  </main>
+
+  <!-- Toast Feedback -->
+  <div id="toast" role="status" aria-live="polite"
+    class="pointer-events-none fixed left-1/2 top-5 z-[60] -translate-x-1/2 -translate-y-4 rounded-full bg-ink px-4 py-2 text-xs font-bold text-white opacity-0 shadow-lg transition-all duration-200">
+  </div>
+
+  <!-- Shop Info Modal (moved out of front sidebar!) -->
+  <div id="shop-info-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-line pb-3.5">
+        <div>
+          <h3 class="text-lg font-bold text-ink">{{ shop.name }}</h3>
+          <p class="text-xs text-muted">{{ college.name }}</p>
+        </div>
+        <button type="button" id="shop-info-close" aria-label="Close shop info"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-mist text-ink hover:bg-line transition">✕</button>
+      </div>
+      <div class="mt-4 space-y-2.5 text-[13px]">
+        <p class="text-muted"><strong class="font-semibold text-ink">Cuisines:</strong> {{ shop.cuisines }}</p>
+        <p class="text-muted"><strong class="font-semibold text-ink">Address:</strong> {{ shop.address }}</p>
+        <p class="text-muted"><strong class="font-semibold text-ink">Opening hours:</strong> {{ shop.opening_hours or '08:00–21:30' }}</p>
+        <p class="text-muted"><strong class="font-semibold text-ink">Delivery fee:</strong> {{ 'Free' if shop.delivery_fee == 0 else '₹' ~ shop.delivery_fee }}</p>
+        <p class="text-muted"><strong class="font-semibold text-ink">Prep time:</strong> {{ shop.prep_time }}</p>
+        <p class="text-muted"><strong class="font-semibold text-ink">Payment:</strong> Direct UPI or Cash on delivery</p>
+        {% if shop.phone %}
+          <p class="text-muted"><strong class="font-semibold text-ink">Phone:</strong> <a href="tel:{{ shop.phone }}" class="font-semibold text-coral hover:underline">{{ shop.phone }}</a></p>
+        {% endif %}
+      </div>
+      {% if shop.phone or shop.whatsapp %}
+        <div class="mt-4 flex gap-2">
+          {% if shop.phone %}
+            <a href="tel:{{ shop.phone }}"
+              class="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-white text-xs font-bold text-ink hover:bg-mist transition">
+              <span>Call shop</span>
+            </a>
+          {% endif %}
+          {% if shop.whatsapp %}
+            <a href="https://wa.me/91{{ shop.whatsapp }}" target="_blank" rel="noopener"
+              class="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] text-xs font-bold text-white hover:brightness-95 transition">
+              <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.93-5.36 11.93-11.94 0-3.19-1.24-6.19-3.48-8.4ZM12.07 21.8h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.46 4.45-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.85-9.91 9.85Zm5.44-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+              </svg>
+              <span>WhatsApp</span>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if shop.offer %}
+        <div class="mt-4 rounded-xl bg-coral-light px-4 py-2.5 text-xs font-bold text-coral">
+          Offer: {{ shop.offer }}
+        </div>
+      {% endif %}
+      {% if shop.menu_photo_url %}
+        <button type="button" id="modal-menu-photo-btn"
+          class="mt-4 flex h-10 w-full items-center justify-center rounded-xl border border-coral/35 text-xs font-bold text-coral hover:bg-coral-light transition">
+          View Menu Photo →
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Dish Quick Preview Modal -->
+  <div id="dish-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="w-full max-w-[440px] overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl">
+      <div class="relative h-56 w-full bg-mist">
+        <img id="dish-modal-img" src="" alt="" class="h-full w-full object-cover" />
+        <button type="button" id="dish-modal-close" aria-label="Close preview"
+          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white hover:bg-black/75 transition">✕</button>
+      </div>
+      <div class="p-5">
+        <h3 id="dish-modal-name" class="text-lg font-bold text-ink leading-snug"></h3>
+        <p id="dish-modal-desc" class="mt-1.5 text-xs leading-relaxed text-muted"></p>
+        <div class="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4">
+          <p id="dish-modal-price" class="text-lg font-bold text-ink tabular-nums">₹0</p>
+          <div id="dish-modal-action" class="w-36"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Card Photo Lightbox (always available from Menu button) -->
+  <div id="menu-photo-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+    <button type="button" id="menu-photo-close" aria-label="Close menu photo"
+      class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition">✕</button>
+    {% if shop.menu_photo_url %}
+      <div class="max-h-[90vh] max-w-3xl overflow-auto rounded-2xl bg-white p-1.5 shadow-2xl">
+        <img src="{{ shop.menu_photo_url }}" alt="{{ shop.name }} menu card" class="max-h-[85vh] w-auto rounded-xl object-contain" />
+      </div>
+    {% else %}
+      <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
+        <p class="text-[15px] font-bold text-ink">No menu photo yet</p>
+        <p class="mt-1.5 text-[12.5px] text-muted">
+          {{ shop.name }} hasn't uploaded a printed menu card photo yet. You can browse all dishes right below.
+        </p>
+        <button type="button" id="menu-photo-empty-ok"
+          class="mt-4 h-9 rounded-full bg-coral px-5 text-xs font-bold text-white hover:bg-coral-dark transition">
+          Okay
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Floating Coral Bottom Cart Bar -->
+  <div id="floating-cart" class="hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 w-[calc(100%-24px)] max-w-[1060px] -translate-x-1/2">
+    <button type="button" id="floating-cart-btn"
+      class="flex w-full items-center justify-between rounded-2xl bg-coral px-5 py-3.5 text-white shadow-[0_12px_32px_rgba(226,55,68,0.42)] hover:bg-coral-dark transition">
+      <div class="text-left">
+        <p id="floating-cart-items" class="text-[10px] font-extrabold uppercase tracking-wider text-white/90">0 ITEMS</p>
+        <p id="floating-cart-total" class="text-base font-black tabular-nums leading-tight">₹0</p>
+      </div>
+      <span class="text-sm font-extrabold">View cart →</span>
+    </button>
+  </div>
+
+  <!-- Cart Summary Modal -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl bg-white p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-line pb-3">
+        <div>
+          <h3 class="text-base font-bold text-ink">Your cart</h3>
+          <p class="text-xs text-muted">{{ shop.name }}</p>
+        </div>
+        <button type="button" id="cart-close" aria-label="Close cart"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-mist text-ink hover:bg-line transition">✕</button>
+      </div>
+
+      <div id="cart-lines" class="max-h-64 overflow-y-auto divide-y divide-line/60 py-2"></div>
+
+      <div class="mt-3 space-y-1.5 border-t border-line pt-3 text-xs">
+        <div class="flex justify-between text-muted">
+          <span>Item subtotal</span>
+          <span id="cart-subtotal" class="font-bold text-ink tabular-nums">₹0</span>
+        </div>
+        <div class="flex justify-between text-muted">
+          <span>Delivery fee</span>
+          <span class="font-bold {% if shop.delivery_fee == 0 %}text-basil{% else %}text-ink{% endif %} tabular-nums">
+            {% if shop.delivery_fee == 0 %}Free{% else %}₹{{ shop.delivery_fee }}{% endif %}
+          </span>
+        </div>
+        <div class="flex justify-between border-t border-line/60 pt-2 text-sm font-bold text-ink">
+          <span>Total bill</span>
+          <span id="cart-grand-total" class="tabular-nums">₹0</span>
+        </div>
+      </div>
+
+      <p class="mt-3 text-center text-[11px] text-muted">
+        Direct delivery to {{ college.short_name }} campus · Pay via UPI or Cash
+      </p>
+      <a href="/cart"
+        class="mt-3 flex h-10 w-full items-center justify-center rounded-xl bg-coral text-xs font-extrabold text-white shadow-sm hover:bg-coral-dark transition">
+        Go to cart page →
+      </a>
+      <button type="button" id="clear-cart-btn"
+        class="mt-2 w-full rounded-xl border border-line py-2 text-xs font-bold text-muted hover:text-coral hover:border-coral/40 transition">
+        Clear cart
+      </button>
+    </div>
+  </div>
+
+  <!-- Zero Jinja2 inside JavaScript block -->
+  <script id="shop-config" type="application/json">
+    {
+      "shopId": {{ shop.id }},
+      "shopUsername": {{ (shop.username or '') | tojson }},
+      "shopName": {{ shop.name | tojson }},
+      "deliveryFee": {{ shop.delivery_fee }}
+    }
+  </script>
+
+  <script>
+    (function () {
+      const cfg = JSON.parse(document.getElementById('shop-config').textContent);
+      const SHOP_ID = cfg.shopId;
+      const SHOP_USERNAME = cfg.shopUsername || String(SHOP_ID);
+      const SHOP_NAME = cfg.shopName;
+      const DELIVERY_FEE = cfg.deliveryFee;
+      const STORAGE_KEY = 'gatebite_cart';
+      const VIEW_KEY = 'gatebite_menu_view';
+
+      const menuData = {};
+      const rows = Array.from(document.querySelectorAll('.dish-row'));
+      rows.forEach((row) => {
+        const id = row.dataset.id;
+        menuData[id] = {
+          id: id,
+          name: row.dataset.name,
+          price: Number(row.dataset.price),
+          description: row.dataset.description,
+          image: row.dataset.image,
+          tag: row.dataset.tag,
+          isVeg: row.dataset.veg === '1',
+          category: row.dataset.category
+        };
+      });
+
+      function loadCart() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (parsed && typeof parsed === 'object' && parsed.items) return parsed;
+        } catch (e) {}
+        return { shopId: null, shopUsername: '', shopName: '', deliveryFee: 0, items: {} };
+      }
+
+      let cartState = loadCart();
+      let activePreviewId = null;
+
+      function saveCart() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cartState)); } catch (e) {}
+      }
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', '-translate-y-4');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', '-translate-y-4');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 1600);
+      }
+
+      function getShopItemQty(id) {
+        if (cartState.shopId !== SHOP_ID) return 0;
+        const entry = cartState.items[id];
+        return entry ? entry.qty : 0;
+      }
+
+      function setExactQty(id, targetQty, silent) {
+        const item = menuData[id];
+        if (!item) return;
+
+        let next = parseInt(targetQty, 10);
+        if (isNaN(next) || next < 0) next = 0;
+        if (next > 50) {
+          next = 50;
+          showToast('Max 50 per item');
+        }
+
+        const existingCount = Object.keys(cartState.items).length;
+        if (next > 0 && cartState.shopId && cartState.shopId !== SHOP_ID && existingCount > 0) {
+          const ok = window.confirm(
+            'Your cart has items from ' + cartState.shopName + '. Clear it and add "' + item.name + '" from ' + SHOP_NAME + '?'
+          );
+          if (!ok) { renderCartUI(); return; }
+          cartState = { shopId: SHOP_ID, shopUsername: SHOP_USERNAME, shopName: SHOP_NAME, deliveryFee: DELIVERY_FEE, items: {} };
+        }
+        if (next > 0 && cartState.shopId !== SHOP_ID) {
+          cartState = { shopId: SHOP_ID, shopUsername: SHOP_USERNAME, shopName: SHOP_NAME, deliveryFee: DELIVERY_FEE, items: {} };
+        }
+
+        const prev = cartState.items[id] ? cartState.items[id].qty : 0;
+        if (next <= 0) {
+          delete cartState.items[id];
+          if (Object.keys(cartState.items).length === 0) {
+            cartState = { shopId: null, shopUsername: '', shopName: '', deliveryFee: 0, items: {} };
+          }
+          if (!silent && prev > 0) showToast('Removed ' + item.name);
+        } else {
+          cartState.items[id] = { id: item.id, name: item.name, price: item.price, qty: next };
+          if (!silent && prev === 0) showToast('Added ' + item.name);
+        }
+        saveCart();
+        renderCartUI();
+        if (activePreviewId === id) renderPreviewAction(id);
+      }
+
+      function updateQty(id, delta, silent) {
+        setExactQty(id, getShopItemQty(id) + delta, silent);
+      }
+
+      function wireButton(container, id, qty) {
+        if (qty === 0) {
+          container.innerHTML =
+            '<button type="button" class="flex h-8 w-full items-center justify-center gap-1 rounded-full bg-coral text-[12px] font-bold text-white shadow-sm hover:bg-coral-dark active:scale-95 transition">' +
+              '<span>Add</span>' +
+            '</button>';
+          container.querySelector('button').addEventListener('click', () => updateQty(id, 1));
+        } else {
+          container.innerHTML =
+            '<div class="flex h-8 w-full items-center justify-between rounded-full border border-coral bg-coral-light px-1.5 text-[12px] font-extrabold text-coral">' +
+              '<button type="button" data-act="dec" aria-label="Decrease" class="px-1 text-sm leading-none">−</button>' +
+              '<input type="number" min="0" max="50" value="' + qty + '" aria-label="Quantity" ' +
+                'class="qty-input w-8 bg-transparent text-center text-[12px] font-extrabold text-coral outline-none tabular-nums" />' +
+              '<button type="button" data-act="inc" aria-label="Increase" class="px-1 text-sm leading-none">+</button>' +
+            '</div>';
+          container.querySelector('[data-act="dec"]').addEventListener('click', () => updateQty(id, -1));
+          container.querySelector('[data-act="inc"]').addEventListener('click', () => updateQty(id, 1));
+          const numInput = container.querySelector('.qty-input');
+          numInput.addEventListener('change', () => setExactQty(id, numInput.value));
+          numInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); numInput.blur(); }
+          });
+        }
+      }
+
+      function renderCartUI() {
+        document.querySelectorAll('.cart-control').forEach((wrap) => {
+          wireButton(wrap, wrap.dataset.id, getShopItemQty(wrap.dataset.id));
+        });
+
+        let totalItems = 0;
+        let subtotal = 0;
+        Object.values(cartState.items).forEach((entry) => {
+          totalItems += entry.qty;
+          subtotal += entry.price * entry.qty;
+        });
+
+        const badge = document.getElementById('header-cart-count');
+        badge.textContent = totalItems;
+        badge.classList.toggle('hidden', totalItems === 0);
+
+        const floatBar = document.getElementById('floating-cart');
+        floatBar.classList.toggle('hidden', totalItems === 0 || cartState.shopId !== SHOP_ID);
+        document.getElementById('floating-cart-items').textContent = totalItems + (totalItems === 1 ? ' ITEM' : ' ITEMS');
+        document.getElementById('floating-cart-total').textContent = '₹' + subtotal;
+
+        const lines = document.getElementById('cart-lines');
+        const activeFee = cartState.shopId ? Number(cartState.deliveryFee || 0) : 0;
+        if (totalItems === 0) {
+          lines.innerHTML = '<p class="py-6 text-center text-xs text-muted">Your cart is empty.</p>';
+        } else {
+          lines.innerHTML = '';
+          Object.values(cartState.items).forEach((entry) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-3 py-2.5';
+            row.innerHTML =
+              '<div class="min-w-0">' +
+                '<p class="truncate text-xs font-bold text-ink">' + entry.name + '</p>' +
+                '<p class="text-[11px] text-muted tabular-nums">₹' + entry.price + ' × ' + entry.qty + ' = ₹' + (entry.price * entry.qty) + '</p>' +
+              '</div>' +
+              '<div class="flex shrink-0 items-center gap-1 rounded-lg border border-line px-1.5 py-1 text-xs font-bold text-coral">' +
+                '<button type="button" data-dec="1" class="px-1">−</button>' +
+                '<input type="number" min="0" max="50" value="' + entry.qty + '" aria-label="Quantity" class="qty-input w-8 bg-transparent text-center text-xs font-bold text-coral outline-none tabular-nums" />' +
+                '<button type="button" data-inc="1" class="px-1">+</button>' +
+              '</div>';
+            row.querySelector('[data-dec]').addEventListener('click', () => setExactQty(entry.id, entry.qty - 1, true));
+            row.querySelector('[data-inc]').addEventListener('click', () => setExactQty(entry.id, entry.qty + 1, true));
+            const ci = row.querySelector('.qty-input');
+            ci.addEventListener('change', () => setExactQty(entry.id, ci.value, true));
+            lines.appendChild(row);
+          });
+        }
+        document.getElementById('cart-subtotal').textContent = '₹' + subtotal;
+        document.getElementById('cart-grand-total').textContent = '₹' + (subtotal > 0 ? subtotal + activeFee : 0);
+      }
+
+      // List / Grid Toggle
+      const menuList = document.getElementById('menu-list');
+      const btnList = document.getElementById('btn-view-list');
+      const btnGrid = document.getElementById('btn-view-grid');
+      function setView(mode) {
+        const view = mode === 'grid' ? 'grid' : 'list';
+        menuList.dataset.view = view;
+        try { localStorage.setItem(VIEW_KEY, view); } catch (e) {}
+        btnList.classList.toggle('bg-coral-light', view === 'list');
+        btnList.classList.toggle('text-coral', view === 'list');
+        btnList.classList.toggle('text-muted', view !== 'list');
+        btnGrid.classList.toggle('bg-coral-light', view === 'grid');
+        btnGrid.classList.toggle('text-coral', view === 'grid');
+        btnGrid.classList.toggle('text-muted', view !== 'grid');
+      }
+      btnList.addEventListener('click', () => setView('list'));
+      btnGrid.addEventListener('click', () => setView('grid'));
+      let savedView = null;
+      try { savedView = localStorage.getItem(VIEW_KEY); } catch (e) {}
+      setView(savedView || 'list');
+
+      // Filter + Sort
+      let activeCat = 'all';
+      let vegOnly = false;
+      const searchInput = document.getElementById('dish-search');
+      const clearSearch = document.getElementById('dish-search-clear');
+      const vegBtn = document.getElementById('veg-toggle');
+      const sortSelect = document.getElementById('sort-select');
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        clearSearch.classList.toggle('hidden', !q);
+
+        const sortMode = sortSelect.value;
+        const sorted = [...rows].sort((a, b) => {
+          if (sortMode === 'price_asc') return Number(a.dataset.price) - Number(b.dataset.price);
+          if (sortMode === 'price_desc') return Number(b.dataset.price) - Number(a.dataset.price);
+          if (sortMode === 'name_asc') return a.dataset.name.localeCompare(b.dataset.name);
+          return Number(a.dataset.index) - Number(b.dataset.index);
+        });
+        sorted.forEach((r) => menuList.appendChild(r));
+
+        let visible = 0;
+        rows.forEach((row) => {
+          const matchCat = activeCat === 'all' || row.dataset.category === activeCat;
+          const matchVeg = !vegOnly || row.dataset.veg === '1';
+          const matchQ = !q || row.dataset.name.toLowerCase().includes(q) || row.dataset.category.toLowerCase().includes(q);
+          const show = matchCat && matchVeg && matchQ;
+          row.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+        document.getElementById('menu-empty').classList.toggle('hidden', visible > 0);
+      }
+
+      document.querySelectorAll('.cat-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCat = tab.dataset.cat;
+          document.querySelectorAll('.cat-tab').forEach((t) => {
+            const on = t.dataset.cat === activeCat;
+            t.classList.toggle('bg-coral', on);
+            t.classList.toggle('text-white', on);
+            t.classList.toggle('shadow-sm', on);
+            t.classList.toggle('border', !on);
+            t.classList.toggle('border-line', !on);
+            t.classList.toggle('bg-white', !on);
+            t.classList.toggle('text-ink', !on);
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      clearSearch.addEventListener('click', () => { searchInput.value = ''; searchInput.focus(); applyFilters(); });
+      sortSelect.addEventListener('change', applyFilters);
+
+      vegBtn.addEventListener('click', () => {
+        vegOnly = !vegOnly;
+        vegBtn.setAttribute('aria-pressed', vegOnly ? 'true' : 'false');
+        vegBtn.classList.toggle('border-basil', vegOnly);
+        vegBtn.classList.toggle('bg-basil-light', vegOnly);
+        vegBtn.classList.toggle('text-basil', vegOnly);
+        applyFilters();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        activeCat = 'all';
+        vegOnly = false;
+        searchInput.value = '';
+        sortSelect.value = 'default';
+        vegBtn.classList.remove('border-basil', 'bg-basil-light', 'text-basil');
+        document.querySelector('.cat-tab[data-cat="all"]').click();
+      });
+
+      // Shop Info Modal
+      const shopInfoModal = document.getElementById('shop-info-modal');
+      const openShopInfo = () => shopInfoModal.classList.remove('hidden');
+      const closeShopInfo = () => shopInfoModal.classList.add('hidden');
+      document.getElementById('open-shop-info-btn').addEventListener('click', openShopInfo);
+      document.getElementById('shop-info-close').addEventListener('click', closeShopInfo);
+      shopInfoModal.addEventListener('click', (e) => { if (e.target === shopInfoModal) closeShopInfo(); });
+
+      // Dish Preview Modal
+      const dishModal = document.getElementById('dish-modal');
+      function renderPreviewAction(id) {
+        wireButton(document.getElementById('dish-modal-action'), id, getShopItemQty(id));
+      }
+      function openDishPreview(id) {
+        const item = menuData[id];
+        if (!item) return;
+        activePreviewId = id;
+        const img = document.getElementById('dish-modal-img');
+        img.src = item.image || '';
+        img.alt = item.name;
+        img.classList.toggle('hidden', !item.image);
+        document.getElementById('dish-modal-name').textContent = item.name;
+        document.getElementById('dish-modal-desc').textContent = item.description || '';
+        document.getElementById('dish-modal-price').textContent = '₹' + item.price;
+        renderPreviewAction(id);
+        dishModal.classList.remove('hidden');
+      }
+      function closeDishPreview() { activePreviewId = null; dishModal.classList.add('hidden'); }
+      rows.forEach((row) => {
+        row.querySelectorAll('.dish-open-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openDishPreview(row.dataset.id));
+        });
+      });
+      document.getElementById('dish-modal-close').addEventListener('click', closeDishPreview);
+      dishModal.addEventListener('click', (e) => { if (e.target === dishModal) closeDishPreview(); });
+
+      // Menu Photo Lightbox
+      const menuPhotoModal = document.getElementById('menu-photo-modal');
+      const openMenuPhoto = () => { closeShopInfo(); if (menuPhotoModal) menuPhotoModal.classList.remove('hidden'); };
+      const closeMenuPhoto = () => { if (menuPhotoModal) menuPhotoModal.classList.add('hidden'); };
+      const mpBtn1 = document.getElementById('open-menu-photo-btn');
+      const mpBtn2 = document.getElementById('modal-menu-photo-btn');
+      const mpClose = document.getElementById('menu-photo-close');
+      const mpOk = document.getElementById('menu-photo-empty-ok');
+      if (mpBtn1) mpBtn1.addEventListener('click', openMenuPhoto);
+      if (mpBtn2) mpBtn2.addEventListener('click', openMenuPhoto);
+      if (mpClose) mpClose.addEventListener('click', closeMenuPhoto);
+      if (mpOk) mpOk.addEventListener('click', closeMenuPhoto);
+      if (menuPhotoModal) menuPhotoModal.addEventListener('click', (e) => { if (e.target === menuPhotoModal) closeMenuPhoto(); });
+
+      // Cart Modal
+      const cartModal = document.getElementById('cart-modal');
+      const openCart = () => cartModal.classList.remove('hidden');
+      const closeCart = () => cartModal.classList.add('hidden');
+      document.getElementById('header-cart-btn').addEventListener('click', openCart);
+      document.getElementById('floating-cart-btn').addEventListener('click', openCart);
+      document.getElementById('cart-close').addEventListener('click', closeCart);
+      cartModal.addEventListener('click', (e) => { if (e.target === cartModal) closeCart(); });
+      document.getElementById('clear-cart-btn').addEventListener('click', () => {
+        cartState = { shopId: null, shopUsername: '', shopName: '', deliveryFee: 0, items: {} };
+        saveCart();
+        renderCartUI();
+        showToast('Cart cleared');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeCart(); closeDishPreview(); closeMenuPhoto(); closeShopInfo(); }
+      });
+
+      renderCartUI();
+    })();
+  </script>
+</body>
+</html>
